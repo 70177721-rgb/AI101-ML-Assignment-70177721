@@ -1,0 +1,325 @@
+{
+ "n_raw": 13611,
+ "n_dup": 68,
+ "n": 13543,
+ "counts": {
+  "DERMASON": 3546,
+  "SIRA": 2636,
+  "SEKER": 2027,
+  "HOROZ": 1860,
+  "CALI": 1630,
+  "BARBUNYA": 1322,
+  "BOMBAY": 522
+ },
+ "d": 16,
+ "top5_anova": {
+  "Area": 29014.8,
+  "ConvexArea": 28960.4,
+  "EquivDiameter": 25488.2,
+  "Perimeter": 24327.0,
+  "MinorAxisLength": 22431.9
+ },
+ "n_pairs_r95": 15,
+ "split": [
+  9480,
+  2031,
+  2032
+ ],
+ "pca2_var": 0.8191,
+ "params": {
+  "LogReg": {
+   "C": "100"
+  },
+  "SVM-RBF": {
+   "C": "1",
+   "gamma": "0.1"
+  },
+  "RandomForest": {
+   "max_depth": "None",
+   "min_samples_leaf": "1",
+   "n_estimators": "300"
+  },
+  "MLP": {
+   "alpha": "0.01",
+   "hidden_layer_sizes": "(64,)"
+  }
+ },
+ "val_f1": {
+  "LogReg": 0.932,
+  "SVM-RBF": 0.9395,
+  "RandomForest": 0.9337,
+  "MLP": 0.9339
+ },
+ "class_weight": {
+  "LogReg cw=None": {
+   "val_f1": 0.932,
+   "test_acc": 0.9222,
+   "test_f1": 0.9356
+  },
+  "LogReg cw=balanced": {
+   "val_f1": 0.9262,
+   "test_acc": 0.9178,
+   "test_f1": 0.933
+  },
+  "SVM-RBF cw=None": {
+   "val_f1": 0.9395,
+   "test_acc": 0.9213,
+   "test_f1": 0.935
+  },
+  "SVM-RBF cw=balanced": {
+   "val_f1": 0.9386,
+   "test_acc": 0.9208,
+   "test_f1": 0.9347
+  }
+ },
+ "test": {
+  "LogReg": {
+   "acc": 0.9222,
+   "macro_f1": 0.9356,
+   "weighted_f1": 0.9224
+  },
+  "SVM-RBF": {
+   "acc": 0.9213,
+   "macro_f1": 0.935,
+   "weighted_f1": 0.9214
+  },
+  "RandomForest": {
+   "acc": 0.9178,
+   "macro_f1": 0.9304,
+   "weighted_f1": 0.9177
+  },
+  "MLP": {
+   "acc": 0.9193,
+   "macro_f1": 0.9322,
+   "weighted_f1": 0.9192
+  }
+ },
+ "best": "SVM-RBF",
+ "per_class": {
+  "BARBUNYA": {
+   "precision": 0.943,
+   "recall": 0.9192
+  },
+  "BOMBAY": {
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "CALI": {
+   "precision": 0.9429,
+   "recall": 0.9429
+  },
+  "DERMASON": {
+   "precision": 0.9125,
+   "recall": 0.9023
+  },
+  "HOROZ": {
+   "precision": 0.9466,
+   "recall": 0.9534
+  },
+  "SEKER": {
+   "precision": 0.9474,
+   "recall": 0.9474
+  },
+  "SIRA": {
+   "precision": 0.8568,
+   "recall": 0.8763
+  }
+ },
+ "top_confusions": [
+  [
+   "DERMASON",
+   "SIRA",
+   43
+  ],
+  [
+   "SIRA",
+   "DERMASON",
+   39
+  ],
+  [
+   "DERMASON",
+   "SEKER",
+   9
+  ],
+  [
+   "SEKER",
+   "SIRA",
+   8
+  ],
+  [
+   "SIRA",
+   "HOROZ",
+   8
+  ]
+ ],
+ "cm": [
+  [
+   182,
+   0,
+   7,
+   0,
+   1,
+   5,
+   3
+  ],
+  [
+   0,
+   78,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   7,
+   0,
+   231,
+   0,
+   6,
+   0,
+   1
+  ],
+  [
+   0,
+   0,
+   0,
+   480,
+   0,
+   9,
+   43
+  ],
+  [
+   1,
+   0,
+   7,
+   2,
+   266,
+   0,
+   3
+  ],
+  [
+   3,
+   0,
+   0,
+   5,
+   0,
+   288,
+   8
+  ],
+  [
+   0,
+   0,
+   0,
+   39,
+   8,
+   2,
+   347
+  ]
+ ],
+ "labels": [
+  "BARBUNYA",
+  "BOMBAY",
+  "CALI",
+  "DERMASON",
+  "HOROZ",
+  "SEKER",
+  "SIRA"
+ ],
+ "class_means_top5": {
+  "BARBUNYA": {
+   "Area": 69804.1331,
+   "ConvexArea": 71025.7292,
+   "EquivDiameter": 297.311,
+   "Perimeter": 1046.1058,
+   "MinorAxisLength": 240.3094
+  },
+  "BOMBAY": {
+   "Area": 173485.0594,
+   "ConvexArea": 175813.1169,
+   "EquivDiameter": 468.9414,
+   "Perimeter": 1585.6191,
+   "MinorAxisLength": 374.3525
+  },
+  "CALI": {
+   "Area": 75538.211,
+   "ConvexArea": 76688.5031,
+   "EquivDiameter": 309.5353,
+   "Perimeter": 1057.6343,
+   "MinorAxisLength": 236.3706
+  },
+  "DERMASON": {
+   "Area": 32118.7109,
+   "ConvexArea": 32498.4351,
+   "EquivDiameter": 201.6838,
+   "Perimeter": 665.2095,
+   "MinorAxisLength": 165.6571
+  },
+  "HOROZ": {
+   "Area": 53671.7328,
+   "ConvexArea": 54463.1011,
+   "EquivDiameter": 260.7916,
+   "Perimeter": 920.1086,
+   "MinorAxisLength": 184.1978
+  },
+  "SEKER": {
+   "Area": 39881.3,
+   "ConvexArea": 40269.5673,
+   "EquivDiameter": 224.9484,
+   "Perimeter": 727.6724,
+   "MinorAxisLength": 201.9097
+  },
+  "SIRA": {
+   "Area": 44729.1286,
+   "ConvexArea": 45273.0998,
+   "EquivDiameter": 238.3353,
+   "Perimeter": 796.4187,
+   "MinorAxisLength": 190.8002
+  }
+ },
+ "pca_k": {
+  "1": {
+   "val": 0.6002,
+   "test": 0.6137
+  },
+  "2": {
+   "val": 0.8721,
+   "test": 0.8601
+  },
+  "3": {
+   "val": 0.8873,
+   "test": 0.8848
+  },
+  "4": {
+   "val": 0.8974,
+   "test": 0.894
+  },
+  "6": {
+   "val": 0.9365,
+   "test": 0.9346
+  },
+  "8": {
+   "val": 0.9395,
+   "test": 0.9353
+  },
+  "12": {
+   "val": 0.9395,
+   "test": 0.935
+  },
+  "16": {
+   "val": 0.9395,
+   "test": 0.935
+  }
+ },
+ "k98": 6,
+ "cumvar": {
+  "1": 0.5554,
+  "2": 0.8191,
+  "3": 0.8994,
+  "4": 0.9507,
+  "6": 0.989,
+  "8": 0.9993,
+  "12": 1.0,
+  "16": 1.0
+ }
+}
