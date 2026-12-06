@@ -1,0 +1,237 @@
+{
+ "n": 17880,
+ "n_fraud": 866,
+ "fraud_rate": 0.0484,
+ "missing": {
+  "salary_range": 84.0,
+  "department": 64.6,
+  "required_education": 45.3,
+  "benefits": 40.3,
+  "required_experience": 39.4,
+  "function": 36.1,
+  "industry": 27.4,
+  "employment_type": 19.4,
+  "company_profile": 18.5,
+  "requirements": 15.1,
+  "location": 1.9,
+  "job_id": 0.0,
+  "title": 0.0,
+  "description": 0.0,
+  "telecommuting": 0.0,
+  "has_questions": 0.0,
+  "has_company_logo": 0.0,
+  "fraudulent": 0.0
+ },
+ "median_len": {
+  "0": 2560.5,
+  "1": 1656.5
+ },
+ "fraud_by_logo": {
+  "0": 0.1593,
+  "1": 0.0199
+ },
+ "fraud_by_emp": {
+  "Contract": 0.0289,
+  "Full-time": 0.0422,
+  "Missing": 0.0694,
+  "Other": 0.0661,
+  "Part-time": 0.0928,
+  "Temporary": 0.0083
+ },
+ "split": [
+  12516,
+  2682,
+  2682
+ ],
+ "split_fraud": [
+  606,
+  130,
+  130
+ ],
+ "always_real_acc": 0.9515,
+ "val": {
+  "LogReg": 0.9611,
+  "LinearSVM": 0.9627,
+  "LightGBM": 0.9585
+ },
+ "params": {
+  "LogReg": {
+   "C": 16
+  },
+  "LinearSVM": {
+   "C": 1
+  },
+  "LightGBM": {
+   "learning_rate": 0.05,
+   "n_estimators": 800,
+   "num_leaves": 63
+  }
+ },
+ "thr": {
+  "LogReg": 0.6787925509644486,
+  "LinearSVM": 0.1095414634674623,
+  "LightGBM": 0.11757902415551219
+ },
+ "test": {
+  "LogReg": {
+   "prec": 0.873,
+   "rec": 0.8462,
+   "f1": 0.8594,
+   "pr_auc": 0.9445,
+   "roc_auc": 0.991,
+   "acc": 0.9866
+  },
+  "LinearSVM": {
+   "prec": 0.9008,
+   "rec": 0.8385,
+   "f1": 0.8685,
+   "pr_auc": 0.9447,
+   "roc_auc": 0.9897,
+   "acc": 0.9877
+  },
+  "LightGBM": {
+   "prec": 0.9339,
+   "rec": 0.8692,
+   "f1": 0.9004,
+   "pr_auc": 0.9546,
+   "roc_auc": 0.9957,
+   "acc": 0.9907
+  }
+ },
+ "best": "LinearSVM",
+ "cm": [
+  [
+   2540,
+   12
+  ],
+  [
+   21,
+   109
+  ]
+ ],
+ "ablation": {
+  "struct": {
+   "prec": 0.4019,
+   "rec": 0.6462,
+   "f1": 0.4956,
+   "pr_auc": 0.4136,
+   "roc_auc": 0.915,
+   "acc": 0.9362
+  },
+  "text": {
+   "prec": 0.9369,
+   "rec": 0.8,
+   "f1": 0.8631,
+   "pr_auc": 0.9312,
+   "roc_auc": 0.9873,
+   "acc": 0.9877
+  },
+  "both": {
+   "prec": 0.9008,
+   "rec": 0.8385,
+   "f1": 0.8685,
+   "pr_auc": 0.9447,
+   "roc_auc": 0.9897,
+   "acc": 0.9877
+  }
+ },
+ "top_fraud_ngrams": [
+  "accion",
+  "link",
+  "money",
+  "aptitude staffing",
+  "timejob",
+  "earn",
+  "high school",
+  "hotel",
+  "leveraging career",
+  "aptitude",
+  "rn",
+  "novation",
+  "process provide",
+  "income",
+  "sigma"
+ ],
+ "top_real_ngrams": [
+  "client",
+  "english",
+  "companies",
+  "fun",
+  "comfortable",
+  "50",
+  "prepare",
+  "growing",
+  "reliable",
+  "procedures"
+ ],
+ "top_fraud_struct": {
+  "industry_Media Production": 3.057,
+  "industry_Biotechnology": 2.773,
+  "industry_Computer Networking": 2.718,
+  "industry_Broadcast Media": 2.709,
+  "industry_Oil & Energy": 2.616,
+  "industry_Accounting": 2.497,
+  "country_PL": 2.405,
+  "function_Financial Analyst": 2.189
+ },
+ "top_real_struct": {
+  "industry_Restaurants": -4.328,
+  "function_Health Care Provider": -3.922,
+  "country_GR": -3.383,
+  "employment_type_Temporary": -3.064,
+  "industry_Internet": -2.935
+ },
+ "fp_examples": [
+  {
+   "title": "Order Entry Ninja Full-time and Part-time",
+   "country": "US",
+   "employment_type": "Full-time",
+   "industry": "Consumer Services",
+   "has_company_logo": "0",
+   "miss_company_profile": "1",
+   "salary_range": NaN,
+   "score": "0.7841792855491656"
+  },
+  {
+   "title": "Accounting Clerk $15/hr",
+   "country": "US",
+   "employment_type": "Full-time",
+   "industry": "Accounting",
+   "has_company_logo": "0",
+   "miss_company_profile": "1",
+   "salary_range": NaN,
+   "score": "0.5749291330689967"
+  },
+  {
+   "title": "SOA Tester",
+   "country": "US",
+   "employment_type": "Full-time",
+   "industry": "Information Technology and Services",
+   "has_company_logo": "0",
+   "miss_company_profile": "1",
+   "salary_range": NaN,
+   "score": "0.3550099806561582"
+  },
+  {
+   "title": "Backend engineer (first hire)",
+   "country": "US",
+   "employment_type": "Full-time",
+   "industry": "Marketing and Advertising",
+   "has_company_logo": "0",
+   "miss_company_profile": "1",
+   "salary_range": "70000-100000",
+   "score": "0.35354537207483516"
+  },
+  {
+   "title": "Custom Products Account Maestro   ",
+   "country": "US",
+   "employment_type": "Full-time",
+   "industry": "Consumer Goods",
+   "has_company_logo": "0",
+   "miss_company_profile": "1",
+   "salary_range": NaN,
+   "score": "0.30899517450377134"
+  }
+ ],
+ "n_fp": 12
+}
