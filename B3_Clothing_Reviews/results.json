@@ -1,0 +1,217 @@
+{
+ "n_raw": 23486,
+ "n": 22641,
+ "corr_recommended_rating": 0.7926,
+ "rec_rate_by_rating": {
+  "1": 0.018,
+  "2": 0.061,
+  "3": 0.414,
+  "4": 0.967,
+  "5": 0.998
+ },
+ "rating_dist": {
+  "1": 821,
+  "2": 1549,
+  "3": 2823,
+  "4": 4908,
+  "5": 12540
+ },
+ "len_by_rating": {
+  "1": 60.0,
+  "2": 65.0,
+  "3": 68.0,
+  "4": 67.0,
+  "5": 58.0
+ },
+ "age": {
+  "mean": 43.3,
+  "sd": 12.3
+ },
+ "dept_mean": {
+  "Bottoms": 4.279,
+  "Dresses": 4.139,
+  "Intimate": 4.271,
+  "Jackets": 4.254,
+  "Missing": 5.0,
+  "Tops": 4.158,
+  "Trend": 3.839
+ },
+ "vocab_words_mean": 63.1,
+ "split": [
+  15848,
+  3396,
+  3397
+ ],
+ "val": {
+  "LogReg (unweighted)": 0.4534,
+  "LogReg (balanced)": 0.4983,
+  "LinearSVM (unweighted)": 0.4405,
+  "LinearSVM (balanced)": 0.4843,
+  "LightGBM (unweighted)": 0.4423,
+  "LightGBM (balanced)": 0.4601
+ },
+ "params": {
+  "LogReg (unweighted)": {
+   "C": 16
+  },
+  "LogReg (balanced)": {
+   "C": 4
+  },
+  "LinearSVM (unweighted)": {
+   "C": 1
+  },
+  "LinearSVM (balanced)": {
+   "C": 0.2
+  },
+  "LightGBM (unweighted)": {
+   "learning_rate": 0.05,
+   "n_estimators": 600,
+   "num_leaves": 31
+  },
+  "LightGBM (balanced)": {
+   "learning_rate": 0.05,
+   "n_estimators": 600,
+   "num_leaves": 31
+  }
+ },
+ "test": {
+  "LogReg (unweighted)": {
+   "acc": 0.6485,
+   "macro_f1": 0.4588,
+   "weighted_f1": 0.6322,
+   "ord_MAE": 0.433
+  },
+  "LogReg (balanced)": {
+   "acc": 0.6453,
+   "macro_f1": 0.4843,
+   "weighted_f1": 0.6492,
+   "ord_MAE": 0.4271
+  },
+  "LinearSVM (unweighted)": {
+   "acc": 0.647,
+   "macro_f1": 0.4325,
+   "weighted_f1": 0.6252,
+   "ord_MAE": 0.4477
+  },
+  "LinearSVM (balanced)": {
+   "acc": 0.6562,
+   "macro_f1": 0.473,
+   "weighted_f1": 0.6466,
+   "ord_MAE": 0.4295
+  },
+  "LightGBM (unweighted)": {
+   "acc": 0.652,
+   "macro_f1": 0.4419,
+   "weighted_f1": 0.6283,
+   "ord_MAE": 0.4351
+  },
+  "LightGBM (balanced)": {
+   "acc": 0.6406,
+   "macro_f1": 0.4653,
+   "weighted_f1": 0.6347,
+   "ord_MAE": 0.4339
+  }
+ },
+ "best": "LogReg (balanced)",
+ "per_class_recall": {
+  "1": 0.3577,
+  "2": 0.3276,
+  "3": 0.4646,
+  "4": 0.4613,
+  "5": 0.8161
+ },
+ "cm": [
+  [
+   44,
+   39,
+   38,
+   0,
+   2
+  ],
+  [
+   32,
+   76,
+   97,
+   23,
+   4
+  ],
+  [
+   22,
+   76,
+   197,
+   103,
+   26
+  ],
+  [
+   6,
+   31,
+   116,
+   340,
+   244
+  ],
+  [
+   9,
+   10,
+   33,
+   294,
+   1535
+  ]
+ ],
+ "adjacent_confusions": {
+  "1<->2": 71,
+  "2<->3": 173,
+  "3<->4": 219,
+  "4<->5": 538
+ },
+ "off_by_one_share_of_errors": 0.8307,
+ "ablation": {
+  "struct": {
+   "acc": 0.2805,
+   "macro_f1": 0.2028,
+   "weighted_f1": 0.3215,
+   "ord_MAE": 1.4754
+  },
+  "text": {
+   "acc": 0.6441,
+   "macro_f1": 0.4838,
+   "weighted_f1": 0.6479,
+   "ord_MAE": 0.4324
+  },
+  "both": {
+   "acc": 0.6453,
+   "macro_f1": 0.4843,
+   "weighted_f1": 0.6492,
+   "ord_MAE": 0.4271
+  }
+ },
+ "three_class": {
+  "acc": 0.8307,
+  "macro_f1": 0.6513,
+  "recall": {
+   "neg": 0.5803,
+   "neu": 0.4906,
+   "pos": 0.9198
+  }
+ },
+ "five_collapsed_to_3": {
+  "acc": 0.8246,
+  "macro_f1": 0.637
+ },
+ "misclassified": [
+  {
+   "rating": 5,
+   "pred": "neg",
+   "text": "So cute. These photos do not do the vest any justice. i randomly saw this in the sale section at my local retailer. tried it on and it was super cute, but i did the whole \"walk away, maybe you'll forget about it\" thing. that did not happen. i ran back to retailer on my lunch break the next day, and "
+  },
+  {
+   "rating": 2,
+   "pred": "pos",
+   "text": "Too sheer. If you are over 25, this top probably is not for you. it is absolutely see-thru. great style and beautiful light fabric, but you can see right thru it"
+  },
+  {
+   "rating": 3,
+   "pred": "neg",
+   "text": "I wanted to love this shirt.. I order this shirt because it looked like a shirt you could dress up or down. when i got it the shirt was really wrinkled. therefore, i knew it would have to ironed a lot. it was quite boxy and was shorter in the front then in the back. i didn't realize that this shirt "
+  }
+ ]
+}
