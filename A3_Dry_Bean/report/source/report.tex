@@ -1,0 +1,74 @@
+\input{preamble}
+\begin{document}
+\ReportHeader{A3}{Dry Bean Variety Recognition from Shape Features}
+
+\section{Introduction}
+Seed companies must deliver pure lots of a single registered bean variety, and sorting by hand is slow and inconsistent. A camera system can measure each grain's shape; a classifier then has to map those measurements to one of seven varieties. I compared multinomial Logistic Regression, an RBF-SVM, a Random Forest and an MLP, studied class weighting and measured how many principal components the problem really needs. \textbf{Main finding:} all models reach about 0.93 macro-F1; the validation-selected RBF-SVM scored macro-F1 0.935 (accuracy 92.1\,\%) on the test set, and 6 PCA components keep $\geq$98\,\% of that score.
+
+\section{Problem Statement}
+Given $\mathbf{x}\in\mathbb{R}^{16}$ (12 dimensional features and 4 shape factors of one grain image), learn $f:\mathbf{x}\mapsto y\in\{$Barbunya, Bombay, Cali, Dermason, Horoz, Seker, Sira$\}$. Task: supervised 7-class classification. Success metric: macro-F1, so that small classes (Bombay, 522 grains) count as much as large ones (Dermason, 3,546). Constraints: class imbalance (6.8:1) and highly redundant features.
+
+\section{Dataset Used}
+Dry Bean Dataset \cite{koklu}, UCI ML Repository id 602 (CC BY 4.0), downloaded with \texttt{ucimlrepo}. Koklu and Ozkan photographed 13,611 grains of seven varieties with a high-resolution camera and extracted area, perimeter, major/minor axis length, aspect ratio, eccentricity, convex area, equivalent diameter, extent, solidity, roundness, compactness and four shape factors. The target is the variety. There are no missing values; 68 exact duplicate rows were removed before splitting so that no grain appears in two splits, leaving 13,543 rows.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\caption{Dataset statistics.}\label{tab:stats}
+\begin{tabular}{lr}\toprule Property & Value\\\midrule
+Samples (after removing 68 duplicates) & 13,543\\ Features (numeric / cat. / text) & 16 / 0 / 0\\
+Classes & 7\\ Largest / smallest class & Dermason 3,546 / Bombay 522\\
+Missing values & 0\,\%\\ Feature pairs with $|r|>0.95$ & 15\\
+Variance in first 2 PCs (train) & 81.9\,\%\\
+Train / validation / test & 9,480 / 2,031 / 2,032\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=0.82\linewidth]{figures/pca2.png}
+\caption{2-D PCA of the standardised training set. Bombay is isolated; Dermason, Seker and Sira overlap.}\label{fig:eda}\end{figure}
+The five most discriminative features by ANOVA F are Area, ConvexArea, EquivDiameter, Perimeter and MinorAxisLength, all size measures (box plots in the notebook).
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised multi-class classification. Multinomial Logistic Regression is the linear baseline; the RBF-SVM models curved class boundaries in the standardised feature space; Random Forest is a non-linear ensemble robust to redundant features; the MLP is the neural model. Each model is a \texttt{Pipeline(StandardScaler, model)}.
+\subsection{Data Split Approach}
+Stratified 70/15/15 train/validation/test split (9,480/2,031/2,032), seed 42. The scaler (and PCA) is fitted on the training split only, inside the pipeline. Hyperparameters were chosen by macro-F1 on the validation set; the test set was used once for the final numbers.
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\caption{Search spaces (validation macro-F1) and selected values.}\label{tab:hp}
+\begin{tabular}{p{1.45cm}p{3.9cm}p{1.9cm}}\toprule Model & Search space & Selected\\\midrule
+LogReg & $C\in\{0.1,1,10,100\}$, lbfgs & $C{=}100$\\
+SVM-RBF & $C\in\{1,10,100\}$, $\gamma\in\{$scale$,0.01,0.1\}$ & $C{=}1$, $\gamma{=}0.1$\\
+RandomForest & 300 trees, depth $\{$None$,20\}$, min leaf $\{1,3\}$ & None, 1\\
+MLP & hidden $\{(64),(128,64)\}$, $\alpha\in\{10^{-4},10^{-2}\}$; Adam, early stop & (64), $\alpha{=}0.01$\\\bottomrule\end{tabular}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\caption{Validation and test results. Best in bold.}\label{tab:res}
+\begin{tabular}{lcccc}\toprule Model & Val m-F1 & Test Acc & Test m-F1 & Test w-F1\\\midrule
+LogReg & .932 & \textbf{.922} & \textbf{.936} & \textbf{.922}\\
+SVM-RBF & \textbf{.940} & .921 & .935 & .921\\
+RandomForest & .934 & .918 & .930 & .918\\
+MLP & .934 & .919 & .932 & .919\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=0.78\linewidth]{figures/cm.png}
+\caption{Test confusion matrix of the SVM. Most errors are Dermason$\leftrightarrow$Sira.}\label{fig:cm}\end{figure}
+Per-class recall of the SVM: Bombay 1.000, Horoz 0.953, Seker 0.947, Cali 0.943, Barbunya 0.919, Dermason 0.902, Sira 0.876.
+\begin{figure}[h]\centering\includegraphics[width=0.72\linewidth]{figures/pca_k.png}
+\caption{SVM macro-F1 vs.\ number of PCA components $k$.}\label{fig:pca}\end{figure}
+
+\subsection{Analysis}
+\textbf{Model choice.} The SVM had the best validation macro-F1 (0.940) and was selected; on the test set the four models are within 0.006 macro-F1 and LogReg is marginally ahead (0.936 vs.\ 0.935), a difference of about one grain per class, so the ranking is not significant. The task is close to linearly separable after standardisation, which is why a linear model competes.
+
+\textbf{Confusions.} The dominant errors are Dermason predicted as Sira (43) and Sira as Dermason (39), then Dermason$\rightarrow$Seker (9) and Seker$\rightarrow$Sira (8). The class means explain why: Dermason, Seker and Sira are the three smallest varieties (mean area 32,119, 39,881 and 44,729 px; minor axis 166, 202 and 191 px) with similar roundness, so their size distributions overlap, whereas Bombay is more than twice as large (173,485 px) and is never confused. Barbunya and Cali (areas 69,804 vs.\ 75,538) form the second confused pair (7 each way).
+
+\textbf{Class weighting.} \texttt{class\_weight='balanced'} did not help: LogReg macro-F1 dropped from 0.936 to 0.933 and accuracy from 92.2\,\% to 91.8\,\%; for the SVM macro-F1 went 0.935$\rightarrow$0.935 (0.9350 vs.\ 0.9347) and accuracy 92.1\,\%$\rightarrow$92.1\,\%. The minority class (Bombay) is already perfectly separable, so re-weighting only shifts the Dermason/Sira boundary without net gain.
+
+\textbf{Dimensionality.} With $k$\,=\,1, 2, 4, 6, 8, 16 components the SVM reaches test macro-F1 0.614, 0.860, 0.894, 0.935, 0.935, 0.935. Six components (98.9\,\% of the variance) already keep $\geq$98\,\% of the full-feature score; even $k$\,=\,4 keeps 95.6\,\%. The 16 features contain only about six independent directions, consistent with the 15 highly correlated pairs.
+
+\textbf{Limitations.} Shape features only, no colour or texture, so Dermason/Sira overlap is a ceiling; a single split was used.
+
+\section{Conclusion}
+Standardised shape features let every model reach $\approx$0.93 macro-F1; the remaining errors are physically similar varieties (Dermason/Sira). Class weighting and extra features beyond six PCA components add nothing. Colour or texture features from the original images would be the next step.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic, Claude Opus 5.5, via Claude Code) to generate the notebook code, run the experiments on my laptop and draft this report. The following parts were generated or substantially assisted by AI: all notebook cells and all report sections. I verified this content by re-running the notebook top to bottom and checking every number in the tables against the saved notebook outputs (\texttt{results.json}). All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{koklu} M. Koklu and I. A. Ozkan, ``Multiclass classification of dry beans using computer vision and machine learning techniques,'' \emph{Computers and Electronics in Agriculture}, 174, 105507, 2020. Data: UCI ML Repository, \url{https://doi.org/10.24432/C50S4B}
+\bibitem{sk} F. Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}
+\end{document}
