@@ -1,0 +1,192 @@
+{
+ "n_raw": 129971,
+ "n_exact_dup": 9983,
+ "n_desc_dup": 10016,
+ "n": 119955,
+ "points": {
+  "mean": 88.442,
+  "sd": 3.093,
+  "min": 80,
+  "max": 100
+ },
+ "price_missing_pct": 7.0,
+ "r_logprice": 0.6177,
+ "r_desclen": 0.5218,
+ "top_countries": {
+  "US": 50448,
+  "France": 20351,
+  "Italy": 17921,
+  "Spain": 6116,
+  "Portugal": 5256,
+  "Chile": 4184,
+  "Argentina": 3543,
+  "Austria": 3033,
+  "Australia": 2197,
+  "Germany": 1992
+ },
+ "top_varieties": {
+  "Pinot Noir": 12277,
+  "Chardonnay": 10867,
+  "Cabernet Sauvignon": 8837,
+  "Red Blend": 8239,
+  "Bordeaux-style Red Blend": 6469,
+  "Riesling": 4773,
+  "Sauvignon Blanc": 4574,
+  "Syrah": 3826,
+  "Ros\u00e9": 3220,
+  "Merlot": 2895
+ },
+ "desc_len_words": {
+  "mean": 40.4,
+  "median": 40.0
+ },
+ "split": [
+  95964,
+  11995,
+  11996
+ ],
+ "val": {
+  "Mean baseline": 2.5597,
+  "Ridge": 1.1669,
+  "LinearSVR": 1.1993,
+  "LightGBM": 1.146
+ },
+ "params": {
+  "Mean baseline": {},
+  "Ridge": {
+   "alpha": 1
+  },
+  "LinearSVR": {
+   "C": 0.1
+  },
+  "LightGBM": {
+   "colsample_bytree": 0.3,
+   "learning_rate": 0.1,
+   "n_estimators": 1500,
+   "num_leaves": 63
+  }
+ },
+ "test": {
+  "Mean baseline": {
+   "MAE": 2.5755,
+   "RMSE": 3.1413,
+   "R2": -0.0002
+  },
+  "Ridge": {
+   "MAE": 1.1645,
+   "RMSE": 1.4825,
+   "R2": 0.7772
+  },
+  "LinearSVR": {
+   "MAE": 1.1982,
+   "RMSE": 1.528,
+   "R2": 0.7634
+  },
+  "LightGBM": {
+   "MAE": 1.1384,
+   "RMSE": 1.4566,
+   "R2": 0.7849
+  }
+ },
+ "best": "LightGBM",
+ "ablation": {
+  "LightGBM | meta": {
+   "MAE": 1.7486,
+   "RMSE": 2.2307,
+   "R2": 0.4956
+  },
+  "LightGBM | text": {
+   "MAE": 1.3171,
+   "RMSE": 1.6731,
+   "R2": 0.7163
+  },
+  "LightGBM | both": {
+   "MAE": 1.1384,
+   "RMSE": 1.4566,
+   "R2": 0.7849
+  },
+  "Ridge | meta": {
+   "MAE": 1.8448,
+   "RMSE": 2.3372,
+   "R2": 0.4463
+  },
+  "Ridge | text": {
+   "MAE": 1.3151,
+   "RMSE": 1.6662,
+   "R2": 0.7186
+  },
+  "Ridge | both": {
+   "MAE": 1.1645,
+   "RMSE": 1.4825,
+   "R2": 0.7772
+  }
+ },
+ "band": [
+  {
+   "band": "80-84",
+   "n": 1224,
+   "MAE": 1.354,
+   "mean_bias": 1.046
+  },
+  {
+   "band": "85-89",
+   "n": 6148,
+   "MAE": 1.017,
+   "mean_bias": 0.254
+  },
+  {
+   "band": "90-94",
+   "n": 4372,
+   "MAE": 1.202,
+   "mean_bias": -0.7
+  },
+  {
+   "band": "95-100",
+   "n": 252,
+   "MAE": 1.954,
+   "mean_bias": -1.829
+  }
+ ],
+ "pred_sd": 2.78,
+ "true_sd": 3.141,
+ "words_up": {
+  "beautiful": 9.81,
+  "gorgeous": 8.9,
+  "years": 8.7,
+  "complex": 8.7,
+  "delicious": 8.56,
+  "2025": 8.51,
+  "2030": 8.43,
+  "superb": 8.42,
+  "beautifully": 8.39,
+  "long": 8.07,
+  "impressive": 7.94,
+  "stunning": 7.5,
+  "2020": 7.37,
+  "opulent": 7.36,
+  "2024": 7.33
+ },
+ "words_down": {
+  "lacks": -7.08,
+  "odd": -6.47,
+  "strange": -5.93,
+  "simple": -5.56,
+  "sour": -5.48,
+  "watery": -5.25,
+  "weird": -5.07,
+  "vegetal": -4.89,
+  "thin": -4.83,
+  "flat": -4.75,
+  "weedy": -4.64,
+  "dull": -4.57,
+  "sugary": -4.44,
+  "murky": -4.37,
+  "weak": -4.37
+ },
+ "leak_frac": 0.1254,
+ "nodedup_ridge": {
+  "MAE": 1.1133,
+  "RMSE": 1.4219,
+  "R2": 0.7801
+ }
+}
