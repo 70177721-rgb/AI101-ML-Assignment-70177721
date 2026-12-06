@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+*/data/*
+!*/data/README.md
+*/checkpoints/
+*.pt
+*.h5
+*.pkl
+*.npy
+*/report/source/figures/
+*/report/source/preamble.tex
+*/report/source/student_info.tex
+*.aux
+*.log

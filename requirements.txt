@@ -1,0 +1,25 @@
+# Python 3.11. GPU wheels for torch: pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+lightgbm
+ucimlrepo
+huggingface_hub
+torch
+torchvision
+transformers
+datasets
+sentencepiece
+sacremoses
+sacrebleu
+rouge-score
+nltk
+pillow
+arabic-reshaper
+python-bidi
+jupyter
+nbconvert
+nbformat
+ipykernel

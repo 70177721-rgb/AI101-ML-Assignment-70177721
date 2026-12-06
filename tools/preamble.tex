@@ -1,0 +1,36 @@
+% Shared preamble: A4, 10pt, double column, IEEE-conference-like layout matching Report_Template_Two_Column.
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[margin=1.7cm,top=1.5cm,bottom=1.8cm,columnsep=0.6cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{TeX Gyre Cursor}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array,multirow,xcolor}
+\usepackage[font=footnotesize,labelfont=bf,skip=3pt]{caption}
+\usepackage{titlesec,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{6pt}
+\setlength{\floatsep}{5pt}
+\setlength{\intextsep}{5pt}
+\setlength{\dbltextfloatsep}{6pt}
+\setlist{nosep,leftmargin=*}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\pagestyle{plain}
+\input{student_info}   % defines \StudentName \RollNo \SectionName \GitUser
+\newcommand{\Repo}{https://github.com/\GitUser/AI101-ML-Assignment-\RollNo}
+\newcommand{\ReportHeader}[2]{%
+\twocolumn[{%
+\begin{center}
+{\scriptsize\scshape The University of Lahore $\bullet$ Department of Intelligent Systems $\bullet$ AI-101 Introduction to Artificial Intelligence}\\[2pt]
+{\LARGE\bfseries Task #1: #2}\\[4pt]
+{\small \StudentName \enspace|\enspace Roll No. \RollNo \enspace|\enspace Section \SectionName}\\[1pt]
+{\footnotesize Repository: \texttt{\Repo} \enspace|\enspace Instructor: Dr. Muhammad Awais, AI Architect}
+\end{center}
+\vspace{-2pt}\hrule\vspace{8pt}}]}
