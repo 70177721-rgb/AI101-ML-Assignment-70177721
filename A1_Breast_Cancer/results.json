@@ -1,0 +1,183 @@
+{
+ "n": 569,
+ "d": 30,
+ "n_malignant": 212,
+ "n_benign": 357,
+ "n_pairs_r95": 15,
+ "r_radius_perimeter": 0.998,
+ "r_radius_area": 0.987,
+ "n_train": 455,
+ "n_test": 114,
+ "cv": {
+  "LogReg": [
+   0.964,
+   0.0207
+  ],
+  "SVM-RBF": [
+   0.9674,
+   0.0114
+  ],
+  "RandomForest": [
+   0.949,
+   0.0278
+  ],
+  "MLP": [
+   0.9704,
+   0.0168
+  ]
+ },
+ "params": {
+  "LogReg": {
+   "C": "1"
+  },
+  "SVM-RBF": {
+   "C": "10",
+   "gamma": "scale"
+  },
+  "RandomForest": {
+   "max_depth": "None",
+   "min_samples_leaf": "1",
+   "n_estimators": "500"
+  },
+  "MLP": {
+   "alpha": "1",
+   "hidden_layer_sizes": "(64, 32)"
+  }
+ },
+ "test": {
+  "LogReg": {
+   "acc": 0.9649,
+   "prec": 0.975,
+   "rec": 0.9286,
+   "f1": 0.9512,
+   "auc": 0.996
+  },
+  "SVM-RBF": {
+   "acc": 0.9737,
+   "prec": 1.0,
+   "rec": 0.9286,
+   "f1": 0.963,
+   "auc": 0.9927
+  },
+  "RandomForest": {
+   "acc": 0.9737,
+   "prec": 1.0,
+   "rec": 0.9286,
+   "f1": 0.963,
+   "auc": 0.9944
+  },
+  "MLP": {
+   "acc": 0.9737,
+   "prec": 1.0,
+   "rec": 0.9286,
+   "f1": 0.963,
+   "auc": 0.9964
+  }
+ },
+ "best_by_cv": "MLP",
+ "always_benign_acc": 0.6316,
+ "cm_best_05": [
+  [
+   72,
+   0
+  ],
+  [
+   3,
+   39
+  ]
+ ],
+ "threshold": 0.5,
+ "oof_recall_at_thr": 0.9706,
+ "oof_prec_at_thr": 0.9706,
+ "thr_test": {
+  "prec": 1.0,
+  "rec": 0.9286,
+  "f1": 0.963,
+  "cm": [
+   [
+    72,
+    0
+   ],
+   [
+    3,
+    39
+   ]
+  ]
+ },
+ "sweep": [
+  {
+   "t": 0.5,
+   "prec": 1.0,
+   "rec": 0.929,
+   "FN": 3,
+   "FP": 0
+  },
+  {
+   "t": 0.4,
+   "prec": 1.0,
+   "rec": 0.952,
+   "FN": 2,
+   "FP": 0
+  },
+  {
+   "t": 0.3,
+   "prec": 1.0,
+   "rec": 0.976,
+   "FN": 1,
+   "FP": 0
+  },
+  {
+   "t": 0.2,
+   "prec": 0.976,
+   "rec": 0.976,
+   "FN": 1,
+   "FP": 1
+  },
+  {
+   "t": 0.1,
+   "prec": 0.872,
+   "rec": 0.976,
+   "FN": 1,
+   "FP": 6
+  }
+ ],
+ "top_lr": {
+  "worst texture": 1.434,
+  "radius error": 1.233,
+  "worst symmetry": 1.061,
+  "mean concave points": 0.953,
+  "worst concavity": 0.911
+ },
+ "top_rf": {
+  "worst perimeter": 0.1383,
+  "worst area": 0.1295,
+  "worst concave points": 0.1164,
+  "mean concave points": 0.0951,
+  "worst radius": 0.0917
+ },
+ "dropped": [
+  "mean perimeter",
+  "mean area",
+  "perimeter error",
+  "area error",
+  "worst radius",
+  "worst perimeter",
+  "worst area"
+ ],
+ "ablation_reduced": {
+  "LogReg": {
+   "acc": 0.9649,
+   "prec": 0.975,
+   "rec": 0.9286,
+   "f1": 0.9512,
+   "auc": 0.9954
+  },
+  "MLP": {
+   "acc": 0.9649,
+   "prec": 1.0,
+   "rec": 0.9048,
+   "f1": 0.95,
+   "auc": 0.9934
+  }
+ }
+}
