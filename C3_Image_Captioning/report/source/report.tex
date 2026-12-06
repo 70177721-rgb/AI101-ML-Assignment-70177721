@@ -1,0 +1,84 @@
+\input{preamble}
+\begin{document}
+\ReportHeader{C3}{Image Captioning with a CNN Encoder and an LSTM Decoder}
+
+\section{Introduction}
+Automatic image captions make photo collections searchable and describe images to visually impaired users. Captioning is a sequence-to-sequence problem: an encoder turns pixels into features and a decoder writes a sentence word by word. On Flickr8k I trained two decoders on top of a frozen ImageNet ResNet-50: a ``merge'' LSTM model and a Show-Attend-Tell attention model, and compared greedy decoding with beam search ($k$\,=\,3, 5). \textbf{Main finding:} the merge model with beam search ($k$\,=\,3) achieved the best corpus BLEU-4 of 0.201 (BLEU-1 0.602), but every model used only about 400 distinct words versus 3,131 in the references, i.e.\ captions are safe and generic.
+
+\section{Problem Statement}
+Given an RGB image $I$, generate a caption $y=(w_1,\dots,w_T)$ by learning $p(y\,|\,I)=\prod_t p(w_t\,|\,w_{<t},I)$. Task: supervised sequence-to-sequence learning (image $\rightarrow$ text) with teacher forcing during training. Success metric: corpus BLEU-1\dots4 against all five human references of each test image. Constraints: small data (6,000 training images), many valid captions per image, and a long-tailed vocabulary.
+
+\section{Dataset Used}
+Flickr8k \cite{flickr} (Kaggle \texttt{adityajn105/flickr8k}; I used the Hugging Face copy \texttt{jxie/flickr8k}, which ships the images with their captions): 8,091 Flickr photos of people and animals, each with five captions written by crowd workers. The copy follows the standard Karpathy image split of 6,000 / 1,000 / 1,000 images, i.e.\ 91 images fewer in the test split than the 1,091 suggested in the brief; the split is \emph{by image}, so all five captions of an image are in the same set. Preprocessing: lower-case, remove punctuation and digits, add \texttt{<start>}/\texttt{<end>}, keep words seen $\geq$5 times in the training captions (others $\rightarrow$\texttt{<unk>}), truncate to 22 tokens.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\caption{Dataset statistics.}\label{tab:stats}
+\begin{tabular}{lr}\toprule Property & Value\\\midrule
+Images train / val / test & 6,000 / 1,000 / 1,000\\
+Captions per image / training captions & 5 / 30,000\\
+Caption length mean / median / 95th pct & 10.8 / 10 / 18 words\\
+Max caption length & 36 words\\
+Vocabulary before / after min-freq 5 & 7,333 / 2,533 (incl.\ 4 special)\\
+Most frequent content words & dog 6,160; man 5,383; two 4,250\\
+Distinct words in test references & 3,131\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/eda.png}
+\caption{Training caption length and the 20 most frequent words.}\label{fig:eda}\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised seq2seq. \textbf{Encoder:} ResNet-50 (ImageNet weights, frozen, 224$\times$224 input); the last convolutional map (7$\times$7$\times$2048) and its global average (2048) were extracted once and cached to disk. \textbf{Model 1 (merge):} image vector $\rightarrow$ dropout $\rightarrow$ dense 512 (ReLU); caption prefix $\rightarrow$ embedding 256 $\rightarrow$ LSTM 512; the two are added and passed through dense 512 $\rightarrow$ softmax over the vocabulary. The image does not enter the LSTM. \textbf{Model 2 (variation: attention):} Show-Attend-Tell \cite{sat}: the 49 grid vectors are projected to 512, an additive attention (dim 256) with a sigmoid gate builds a context vector at every step, and an LSTMCell (input = embedding + context) predicts the next word; initial state from the mean feature. Both are trained with teacher forcing and cross-entropy (padding ignored).
+\subsection{Data Split Approach}
+Image-level split 6,000/1,000/1,000 (fixed by the dataset). The vocabulary is built from training captions only; the CNN is frozen so no parameter sees validation/test images during training. Early stopping on validation loss (patience 3); BLEU is computed once on the test images. Seed 42 for Python, NumPy and PyTorch.
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\caption{Training settings (both models unless stated).}\label{tab:hp}
+\begin{tabular}{p{2.5cm}p{4.8cm}}\toprule Setting & Value\\\midrule
+Embedding / hidden & 256 / 512 (attention dim 256)\\
+Dropout & 0.5 (image dense and embedding / LSTM output)\\
+Optimiser & Adam, lr $3\cdot10^{-4}$, ReduceLROnPlateau ($\times$0.5, patience 1), grad-clip 5\\
+Batch / max epochs & 128 captions / 20\\
+Early stopping & patience 3 on val.\ loss; best epoch kept\\
+Epochs run / best val loss & merge 17 / 2.768; attention 8 / 2.952\\
+Parameters & merge 4.84\,M; attention 8.62\,M\\
+Decoding & greedy; beam $k\in\{3,5\}$, length-normalised log-prob\\
+Hardware / time & RTX 4060 Laptop (8\,GB); 176\,s (merge), 317\,s (attention)\\\bottomrule\end{tabular}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\caption{Corpus BLEU on 1,000 test images (5 references), number of distinct words and of distinct captions in the 1,000 outputs. Best in bold.}\label{tab:res}
+\begin{tabular}{llcccccc}\toprule Model & Dec. & B-1 & B-2 & B-3 & B-4 & Words & Uniq.\\\midrule
+Merge & greedy & .586 & .409 & .276 & .185 & \textbf{431} & 861\\
+ & beam 3 & \textbf{.602} & .424 & \textbf{.294} & \textbf{.201} & 408 & 839\\
+ & beam 5 & \textbf{.602} & \textbf{.424} & .294 & .199 & 425 & 824\\
+Attention & greedy & .551 & .378 & .251 & .165 & 386 & \textbf{958}\\
+ & beam 3 & .584 & .409 & .280 & .187 & 397 & 944\\
+ & beam 5 & .593 & .416 & .286 & .193 & 392 & 926\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/loss.png}
+\caption{Training and validation loss. The attention model starts to overfit after 5 epochs.}\label{fig:loss}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/examples.png}
+\caption{Best configuration (merge, beam 3): three good (top) and three poor (bottom) captions by sentence-BLEU; REF shows the first of five references.}\label{fig:ex}\end{figure}
+
+\subsection{Analysis}
+\textbf{Beam search.} Beam search improves BLEU for both models: merge BLEU-4 0.185$\rightarrow$0.201 ($k$\,=\,3) and attention 0.165$\rightarrow$0.193 ($k$\,=\,5); $k$\,=\,5 brings no further gain for the merge model. It also makes captions more generic: the number of distinct captions falls (merge 861$\rightarrow$824, attention 958$\rightarrow$926) because the beam converges on high-probability stock phrases.
+
+\textbf{Merge vs.\ attention.} Contrary to the original paper, attention did not win here: it overfitted faster (best epoch 5, val.\ loss 2.95 vs.\ 2.77) with 1.8$\times$ more parameters and only 6,000 images, although it produced more varied captions (958 distinct vs.\ 861 greedy).
+
+\textbf{Safe, repetitive captions.} The models use only 386--431 distinct words, about 13\,\% of the 3,131 words in the references. The most frequent outputs are ``a brown and white dog is running through the grass'', ``a surfer rides a wave'' and ``a man and a woman are posing for a picture'' (9 times each). Maximum-likelihood training rewards the most probable phrase for a visual cluster, and Flickr8k is dominated by dogs and people (``dog'' 6,160, ``man'' 5,383 occurrences), so the decoder falls back to these.
+
+\textbf{Common errors.} \emph{Colours:} 335 of 674 colour words in the generated captions (50\,\%) are not supported by any of the five references. \emph{Counting:} 76 of 151 number/group words (50\,\%) are unsupported. \emph{Gender bias:} among images whose references mostly describe a woman/girl, the model said ``man/boy'' 64 times vs.\ ``woman/girl'' 80 times, while the reverse error happened 23 times; it also introduced a male word for 147 images whose references are gender-neutral, reflecting the ``man''-heavy training text. \emph{Actions/degeneration:} the poor examples include a wrong scene (``a man wearing a red helmet is riding a skateboard'' for children skating) and a repetition loop (``a long haired long haired\dots''), a typical failure of beam search with length normalisation. Good examples (e.g.\ ``a black and white dog is running on the beach'') reach sentence-BLEU 1.0 because they match one of the five references exactly.
+
+\textbf{Limitations.} Frozen CNN, no fine-tuning, BLEU only (no CIDEr/METEOR), 1,000 instead of 1,091 test images.
+
+\section{Conclusion}
+A simple merge decoder on cached ResNet-50 features gave the best BLEU-4 (0.201 with beam 3); attention overfitted on this small dataset. Captions are fluent but generic and often wrong on colours, counts and gender. Next: fine-tune the CNN top block, add stronger regularisation (dropout/DropConnect, scheduled sampling) and compare with a zero-shot BLIP model.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic, Claude Opus 5.5, via Claude Code) to generate the notebook code, run the experiments on my laptop and draft this report. The following parts were generated or substantially assisted by AI: all notebook cells and all report sections. I verified this content by re-running the notebook top to bottom and checking every number in the tables against the saved notebook outputs (\texttt{results.json}). All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{flickr} M. Hodosh, P. Young, J. Hockenmaier, ``Framing image description as a ranking task: data, models and evaluation metrics,'' \emph{JAIR}, 47, 2013. Data: \url{https://www.kaggle.com/datasets/adityajn105/flickr8k}
+\bibitem{sat} K. Xu \emph{et al.}, ``Show, attend and tell: Neural image caption generation with visual attention,'' \emph{ICML}, 2015.
+\bibitem{merge} M. Tanti, A. Gatt, K. Camilleri, ``Where to put the image in an image caption generator,'' \emph{Natural Language Engineering}, 24(3), 2018.
+\bibitem{resnet} K. He \emph{et al.}, ``Deep residual learning for image recognition,'' \emph{CVPR}, 2016.
+\bibitem{bleu} K. Papineni \emph{et al.}, ``BLEU: a method for automatic evaluation of machine translation,'' \emph{ACL}, 2002; S. Bird \emph{et al.}, NLTK, 2009; A. Paszke \emph{et al.}, ``PyTorch,'' \emph{NeurIPS}, 2019.
+\end{thebibliography}
+\end{document}
