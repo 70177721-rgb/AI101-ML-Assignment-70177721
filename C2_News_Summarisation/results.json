@@ -1,0 +1,214 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "official": {
+  "train": 204045,
+  "validation": 11332,
+  "test": 11334
+ },
+ "article_len": {
+  "mean": 369.9,
+  "median": 295.0,
+  "p95": 920.0
+ },
+ "summary_len": {
+  "mean": 21.1,
+  "median": 21.0,
+  "p95": 29.0
+ },
+ "compression": 14.09,
+ "novel_bigrams_pct": 83.09,
+ "novel_unigrams_pct": NaN,
+ "articles_over_400_words_pct": 33.8,
+ "test": {
+  "Lead-1": {
+   "rouge1": 16.19,
+   "rouge2": 1.59,
+   "rougeL": 11.95,
+   "avg_len": 20.1
+  },
+  "Model 1 GRU+attn (greedy)": {
+   "rouge1": 23.4,
+   "rouge2": 5.33,
+   "rougeL": 19.06,
+   "avg_len": 18.0
+  },
+  "Model 2 t5-small FT (beam 4)": {
+   "rouge1": 31.05,
+   "rouge2": 9.54,
+   "rougeL": 24.04,
+   "avg_len": 17.6
+  }
+ },
+ "sp_doc_tokens_mean": 486.9,
+ "truncated_docs_pct": 47.3,
+ "m1": {
+  "time_s": 2402.8,
+  "epochs": 15,
+  "best_val": 5.1358,
+  "params": 10594560
+ },
+ "m2": {
+  "time_s": 1335.7,
+  "epochs": 3,
+  "params": 60506624
+ },
+ "truncation_t5_128": {
+  "rouge1": 28.64,
+  "rouge2": 7.8,
+  "rougeL": 22.47,
+  "avg_len": 16.3
+ },
+ "repetition_rate": {
+  "Model 1": 0.286,
+  "Model 2": 0.012,
+  "reference": 0.002
+ },
+ "distinct_outputs_m1": 1000,
+ "ref_content_words_in_first400": 49.27,
+ "ref_content_words_in_full": 51.33,
+ "examples": [
+  {
+   "article": "Sarah Johnson was one of 21 women heading to Liverpool when their minibus was hit by a lorry on the M62. Her friend Bethany Jones, 18, was killed while Ms Johnson and several others were badly hurt. Minibus driver James Johnson was jailed for more than six years for causing Bethany's death, in April",
+   "ref": "A woman who was seriously hurt in a fatal hen party motorway crash is now helping other major trauma victims rebuild their lives.",
+   "m1": "A mother who was caught by a car crashed into a car crash in the last two months, a charity has said.",
+   "m2": "A woman who died after a minibus was hit by a lorry has said she was \"giddy\" for the hen party."
+  },
+  {
+   "article": "A total of 1,400 tickets have sold out for the opening weekend at Bramall Hall in Stockport, Greater Manchester after renovation work began in 2014. Stained glass windows and ceilings have been restored, while the public will be able to visit the dining room and butler's pantry for the first time. C",
+   "ref": "A Tudor manor house has reopened following a \u00a32.2m makeover.",
+   "m1": "A new estate has been found in the city of the A-up in the city of the Mheav.",
+   "m2": "The opening weekend of Dunham Massey is to be held in a new parkland."
+  },
+  {
+   "article": "Two-year-old Lane Thomas Graves had been playing in the sand near the resort's Seven Seas Lagoon when he was dragged underwater by the creature. His parents and older sister had been visiting the Grand Floridian resort in June 2016 from the state of Nebraska. The lighthouse has been installed near t",
+   "ref": "Walt Disney World has unveiled a lighthouse memorial for a young boy who was killed by an alligator while on holiday at the Florida theme park.",
+   "m1": "A suspected boy who was stabbed to death in a river in a row in the city centre has been named.",
+   "m2": "A Florida lighthouse has been installed to help spread awareness of the alligator boy's death, a Florida state media report."
+  },
+  {
+   "article": "Michelle O'Neill hosted a departmental breakfast at the Balmoral Show on Thursday morning. In attendance was the Chinese consul general Madam Wang Shuying. Chinese inspectors visited Northern Ireland pork plants in April as part of a process to approve local pork for export. Ms O'Neill said she was ",
+   "ref": "The agriculture minister is to return to China next month as attempts to access markets there continue.",
+   "m1": "Northern Ireland's chief executive has announced that he is doing to the UK's first time in Northern Ireland.",
+   "m2": "Northern Ireland's agriculture minister has attended the second day of the Balmoral Show in the Republic of Ireland."
+  },
+  {
+   "article": "Allsop, 25, made his Premier League debut in November 2015 and has spent time on loan at Coventry and Wycombe. Cooke, 20, won the European Championship with England Under-17s in 2014 and scored four goals while on loan at Crewe last season. League One Blackpool have now signed nine players this summ",
+   "ref": "Blackpool have signed Bournemouth goalkeeper Ryan Allsop and midfielder Callum Cooke from Middlesbrough on season-long loans.",
+   "m1": "League One side Gillingham have signed striker Jason Cooke on loan from League One side Crewe on loan until January.",
+   "m2": "League One side Blackpool have signed midfielder David Allsop on a two-year deal."
+  }
+ ],
+ "audit20": [
+  {
+   "i": 0,
+   "summary": "A woman who died after a minibus was hit by a lorry has said she was \"giddy\" for the hen party.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 1,
+   "summary": "The opening weekend of Dunham Massey is to be held in a new parkland.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 2,
+   "summary": "A Florida lighthouse has been installed to help spread awareness of the alligator boy's death, a Florida state media report.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 3,
+   "summary": "Northern Ireland's agriculture minister has attended the second day of the Balmoral Show in the Republic of Ireland.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 4,
+   "summary": "League One side Blackpool have signed midfielder David Allsop on a two-year deal.",
+   "unsupported_tokens": [
+    "David"
+   ]
+  },
+  {
+   "i": 5,
+   "summary": "Scots head coach David Strachan says he will look at his future if he decides to win the World Cup.",
+   "unsupported_tokens": [
+    "David"
+   ]
+  },
+  {
+   "i": 6,
+   "summary": "A man jailed for uploading a film to the internet has been given a \"miscarriage of justice\", a court has heard.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 7,
+   "summary": "A man has been charged with the murder of a man at a hotel in north Belfast.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 8,
+   "summary": "Wakefield midfielder Aiton has been ruled out of the Premier League after suffering a knee injury.",
+   "unsupported_tokens": [
+    "League",
+    "Premier"
+   ]
+  },
+  {
+   "i": 9,
+   "summary": "Coventry City Council has agreed to discuss plans for a new stadium in the borough of Rugby.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 10,
+   "summary": "A computer programmer has been charged with attempting to buy a toxin containing five packets of ricin, a court has heard.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 11,
+   "summary": "An inquest into the deaths of two people in a tumble dryer in Abergele has heard there was \"no compelling evidence\" it started in the machine.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 12,
+   "summary": "A surge in online protests has been detected on the site's website.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 13,
+   "summary": "You'll need to create a dedicated web page on your school website so that people can find the students' work.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 14,
+   "summary": "Michele Morgan has been honoured with Cannes for her role as a blind woman in La Symphonie Pastorale.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 15,
+   "summary": "It's not possible to perform a complete automatic summary of the goals in a football match, according to a new study.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 16,
+   "summary": "League Two side St Johnstone have signed midfielder John MacLean on a two-year deal.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 17,
+   "summary": "Norwich City have signed Norwich midfielder James Surman on a two-year deal.",
+   "unsupported_tokens": [
+    "City",
+    "James"
+   ]
+  },
+  {
+   "i": 18,
+   "summary": "The Conservatives have been given a chance to stand as a constituency candidate in Flintshire next year.",
+   "unsupported_tokens": []
+  },
+  {
+   "i": 19,
+   "summary": "Labour's Chancellor Osborne has said he will not seek to reach a budget surplus by the end of the parliament.",
+   "unsupported_tokens": []
+  }
+ ],
+ "audit20_flagged": 4
+}
