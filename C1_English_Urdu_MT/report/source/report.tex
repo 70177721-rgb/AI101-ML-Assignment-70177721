@@ -1,0 +1,79 @@
+\input{preamble}
+\begin{document}
+\ReportHeader{C1}{English-to-Urdu Neural Machine Translation}
+
+\section{Introduction}
+Urdu has more than 230 million speakers but far less parallel text than European languages, so English$\rightarrow$Urdu translation is a realistic low-resource problem: Urdu is written right-to-left, is subject--object--verb (English is SVO) and is morphologically rich. I cleaned OPUS-100 en--ur, trained a GRU encoder--decoder with Bahdanau attention on a 100k-pair subset with SentencePiece sub-words, and compared it with the pretrained MarianMT model \texttt{Helsinki-NLP/opus-mt-en-ur} on the same 2,000 test pairs. \textbf{Main finding:} my model reached sacreBLEU 7.56 / chrF 24.4 with beam search (6.58 / 23.3 greedy), far below MarianMT's 25.66 / 46.3, a gap explained by data size, model size and probable test-set contamination of the pretrained model.
+
+\section{Problem Statement}
+Given an English sentence $x=(x_1,\dots,x_S)$, generate its Urdu translation $y=(y_1,\dots,y_T)$ by learning $p(y\,|\,x)=\prod_t p(y_t\,|\,y_{<t},x)$. Task: supervised sequence-to-sequence learning (text $\rightarrow$ text) trained with teacher forcing. Success metrics: corpus sacreBLEU and chrF on the official 2,000-pair test set. Constraints: noisy web/subtitle/religious-text data, different word order and script, limited compute (one 8\,GB laptop GPU).
+
+\section{Dataset Used}
+OPUS-100 \cite{opus100} (Hugging Face \texttt{Helsinki-NLP/opus-100}, config \texttt{en-ur}; sampled from the OPUS collection, licences of the original corpora), 753,913 training, 2,000 validation and 2,000 test pairs collected from subtitles, software localisation, Quran/Bible translations and other web sources. Training-set cleaning (counts after each filter): raw 753,913 $\rightarrow$ non-empty 753,913 $\rightarrow$ de-duplicated pairs 724,408 $\rightarrow$ word-length ratio $\leq$3: 719,690 $\rightarrow$ both sides $\leq$30 words: 432,566 $\rightarrow$ target contains Urdu script: 431,215 $\rightarrow$ English side not in test set: 431,215. A random 100,000-pair subset (seed 42) of the cleaned data was used for training. Validation and test sets were not filtered.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\caption{Dataset statistics (training subset unless stated).}\label{tab:stats}
+\begin{tabular}{lr}\toprule Property & Value\\\midrule
+Pairs train / val / test & 100,000 / 2,000 / 2,000\\
+Mean (median) length en / ur & 13.9 (13) / 16.0 (15) words\\
+Word vocabulary en / ur & 40,919 / 24,030\\
+Test word OOV rate en / ur & 4.78\,\% / 4.10\,\%\\
+SentencePiece BPE vocab per language & 8,000\\
+Mean sub-words per sentence en / ur & 17.3 / 17.5\\
+Test \texttt{<unk>} rate after BPE (en / ur) & 0\,\% / 0.008\,\%\\
+Test refs.\ with no Urdu script (noise) & 127 of 2,000\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/eda.png}
+\caption{Sentence lengths of the cleaned subset and pairs remaining after each cleaning filter.}\label{fig:eda}\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised seq2seq. \textbf{Tokenisation:} SentencePiece BPE, 8k vocabulary per language, trained on the training subset only. I chose sub-words over a capped word vocabulary because Urdu morphology produces a long tail of word forms: with 8k pieces the test \texttt{<unk>} rate is $<$0.01\,\% instead of a 4\,\% word OOV rate, at the cost of 25\,\% longer sequences. \textbf{Model 1:} embedding 256, bidirectional GRU encoder (512 per direction), decoder initial state from the mean encoder state, additive (Bahdanau) attention, GRUCell decoder (512) whose output layer sees [state; context; embedding]. \textbf{Model 2:} pretrained MarianMT transformer (76.4\,M parameters), evaluated zero-shot with beam 4.
+\subsection{Data Split Approach}
+Official OPUS-100 splits. Cleaning, sampling, BPE models and all training use the training split only; test English sentences were removed from training (none were present). Early stopping and LR scheduling use validation loss; the test set is decoded once per configuration. Seed 42.
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\caption{Model 1 training settings.}\label{tab:hp}
+\begin{tabular}{p{2.6cm}p{4.7cm}}\toprule Setting & Value\\\midrule
+Architecture & BiGRU enc.\ 2$\times$512, GRU dec.\ 512, attn.\ 256, emb.\ 256; 24.5\,M parameters\\
+Regularisation & dropout 0.3; label smoothing 0.1 (train)\\
+Optimiser & Adam lr $10^{-3}$, ReduceLROnPlateau ($\times$0.5, patience 0), grad-clip 1.0, bf16 autocast\\
+Batch / max epochs & 128 pairs / 20; early stop patience 3\\
+Epochs run / best val loss & 8 / 3.969 (per token)\\
+Decoding & greedy; beam $k$\,=\,4, length penalty $\alpha$\,=\,0.7, max 48 tokens\\
+Hardware / time & RTX 4060 Laptop 8\,GB; training 1,294\,s; beam decoding 111\,s; Marian 280\,s\\\bottomrule\end{tabular}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\caption{sacreBLEU and chrF on the 2,000 test pairs, and automatic error indicators (share of outputs with a repeated word/3-gram; with Latin words; output/reference length ratio).}\label{tab:res}
+\begin{tabular}{lccccc}\toprule Model & BLEU & chrF & Rep. & Latin & Len.\\\midrule
+M1 GRU, greedy & 6.58 & 23.25 & .157 & .015 & 0.74\\
+M1 GRU, beam 4 & 7.56 & 24.44 & .135 & .022 & 0.70\\
+M2 MarianMT & \textbf{25.66} & \textbf{46.34} & .119 & .008 & 1.07\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=0.8\linewidth]{figures/bleu_by_len.png}
+\caption{BLEU by English source length (446 / 457 / 469 / 628 sentences).}\label{fig:len}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/examples.png}
+\caption{Ten test examples (source, reference, Model 1 beam 4, MarianMT); Urdu cells truncated to 55 characters. The loss curves are in the notebook.}\label{fig:ex}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/attention.png}
+\caption{Model 1 attention for two test sentences (rows: generated Urdu sub-words).}\label{fig:att}\end{figure}
+
+\subsection{Analysis}
+\textbf{Gap to the pretrained model.} MarianMT is 18.1 BLEU and 21.9 chrF better. It is 3$\times$ larger, a transformer rather than a single-layer RNN, and was trained on the full OPUS en--ur collection (millions of pairs) for days, while Model 1 saw 100k pairs for 22 minutes. \emph{Contamination} is likely: OPUS-100 is sampled from the same OPUS corpora used to train opus-mt models, and several MarianMT outputs reproduce the reference verbatim (e.g.\ the Quranic verse ``Glorified is He, and High Exalted above what they say!'' in Fig.~\ref{fig:ex}), so its score is probably optimistic.
+
+\textbf{Dominant errors of Model 1.} (i) \emph{Hallucination of frequent religious phrases}: for ``Islam is a religion of Peace and Love'' it outputs a fluent but unrelated Quranic formula (``He is the Most Forgiving\dots''); the attention map (Fig.~\ref{fig:att}, left) stays on ``religion'' instead of moving along the sentence, because Quran/Bible verses are a large, repetitive part of the corpus. (ii) \emph{Repetition}: 15.7\,\% of greedy outputs contain a repeated word or 3-gram (references 7.7\,\%); the all-caps input ``TO GET ALL HER STUFF MOVED\dots'' produced ``HALORALORATIATIA\dots'' because upper-case sub-words are rare (Fig.~\ref{fig:att}, right). (iii) \emph{Under-generation}: outputs are 26--30\,\% shorter than references. Untranslated Latin words are rare (1.5--2.2\,\%; there is no \texttt{<unk>} problem thanks to BPE). Word order is usually acceptable in short sentences (``And who pay the (obligatory) charity'' $\rightarrow$ ``\emph{and who zakat pay do}'', correct SOV order).
+
+\textbf{Sentence length and beam search.} Model 1 is best on 11--20-word sentences (beam BLEU 12.4), worse on very short ones (6.7; subtitles/fragments with little context) and worst on 21+ words (5.7), where a single fixed-size GRU state and attention drift fail; MarianMT is flat (24.8--27.9). Beam search helps in every bucket (+0.6 to +1.8 BLEU, +1.0 overall) and reduces repetition (15.7\,\%$\rightarrow$13.5\,\%), but makes outputs even shorter (length ratio 0.74$\rightarrow$0.70).
+
+\textbf{Limitations.} 127 test references contain no Urdu script, so absolute BLEU is noisy; Model 1 was trained on 23\,\% of the clean data; no back-translation or fine-tuning of Marian.
+
+\section{Conclusion}
+A from-scratch GRU+attention model learns usable translations for short, frequent patterns (BLEU 7.6) but hallucinates and repeats on noisy, long inputs; the pretrained MarianMT is much stronger (BLEU 25.7) but its score is likely inflated by overlap with OPUS. Next I would train a small transformer on all 431k clean pairs and fine-tune MarianMT for 1--2 epochs.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic, Claude Opus 5.5, via Claude Code) to generate the notebook code, run the experiments on my laptop and draft this report. The following parts were generated or substantially assisted by AI: all notebook cells and all report sections. I verified this content by re-running the notebook top to bottom and checking every number in the tables against the saved notebook outputs (\texttt{results.json}). All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{opus100} B. Zhang, P. Williams, I. Titov, R. Sennrich, ``Improving massively multilingual neural machine translation and zero-shot translation,'' \emph{ACL}, 2020. Data: \url{https://huggingface.co/datasets/Helsinki-NLP/opus-100}
+\bibitem{marian} J. Tiedemann, S. Thottingal, ``OPUS-MT -- Building open translation services for the world,'' \emph{EAMT}, 2020; M. Junczys-Dowmunt \emph{et al.}, ``Marian,'' \emph{ACL Demos}, 2018.
+\bibitem{bah} D. Bahdanau, K. Cho, Y. Bengio, ``Neural machine translation by jointly learning to align and translate,'' \emph{ICLR}, 2015.
+\bibitem{sp} T. Kudo, J. Richardson, ``SentencePiece,'' \emph{EMNLP Demos}, 2018; M. Post, ``A call for clarity in reporting BLEU scores,'' \emph{WMT}, 2018 (sacreBLEU).
+\end{thebibliography}
+\end{document}
