@@ -1,0 +1,81 @@
+\input{preamble}
+\begin{document}
+\ReportHeader{B3}{Predicting Star Ratings of E-Commerce Clothing Reviews}
+
+\section{Introduction}
+Online retailers receive thousands of free-text reviews; predicting the star rating from the text lets them score reviews that arrive without a rating, monitor products in real time and route unhappy customers to support. I built TF-IDF + structured-feature pipelines for multinomial Logistic Regression, a Linear SVM and LightGBM, compared class weighting, ran a structured/text ablation and re-framed the task as 3-class sentiment. \textbf{Main finding:} class-weighted Logistic Regression reached macro-F1 0.484 on the 5-class task (ordinal MAE 0.43 stars), and 0.651 macro-F1 / 83.1\,\% accuracy on the 3-class version; 83\,\% of 5-class errors are off by exactly one star.
+
+\section{Problem Statement}
+Given one review $x$ = (title + text, reviewer age, positive-feedback count, division/department/class of the product), learn $f(x)\mapsto y\in\{1,\dots,5\}$ stars. Task: supervised 5-class ordinal classification. Success metric: macro-F1 (accuracy, weighted-F1, per-class recall and ordinal MAE reported). Constraints: strong imbalance (55\,\% of reviews are 5 stars, 3.6\,\% are 1 star) and a leakage rule: \texttt{Recommended IND} is \emph{not} used. The customer ticks ``recommend'' in the same form, at the same moment as the rating, so it would not exist when the prediction is needed; it is also almost a copy of the label (correlation 0.79 with rating; recommended in 1.8\,\% of 1-star vs.\ 99.8\,\% of 5-star reviews), and using it would inflate every score.
+
+\section{Dataset Used}
+Women's E-Commerce Clothing Reviews \cite{wecr} (Kaggle \texttt{nicapotato/womens-ecommerce-clothing-reviews}, CC0; identical CSV from a public Hugging Face mirror): 23,486 anonymised real reviews from a women's clothing retailer, with rating, review title and text, age, positive-feedback count and the product hierarchy. Cleaning: 845 rows with empty review text were dropped (22,641 left); title and text were merged into one field; missing categories became ``Missing''. Engineered numeric features: age, $\log(1+$feedback count$)$, review length in words.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\caption{Dataset statistics.}\label{tab:stats}
+\begin{tabular}{lr}\toprule Property & Value\\\midrule
+Reviews (after cleaning) & 22,641\\ Inputs: numeric / categorical / text & 3 / 3 / 1\\
+Ratings 1/2/3/4/5 & 821 / 1,549 / 2,823 / 4,908 / 12,540\\
+Mean review length & 63.1 words\\ Median length, 1$\star$ / 3$\star$ / 5$\star$ & 60 / 68 / 58 words\\
+Age mean $\pm$ sd & 43.3 $\pm$ 12.3\\ TF-IDF vocabulary & 40,000 uni+bi-grams\\
+Train / validation / test & 15,848 / 3,396 / 3,397\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/eda.png}
+\caption{Rating distribution, review length per rating, age distribution and rating shares by department.}\label{fig:eda}\end{figure}
+Mean rating by department ranges from 3.84 (Trend) to 4.28 (Bottoms).
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised multi-class classification. Multinomial Logistic Regression and a Linear SVM are the standard strong baselines for sparse TF-IDF text; LightGBM tests whether non-linear interactions help. A \texttt{ColumnTransformer} applies median imputation + \texttt{StandardScaler} to the numeric columns, \texttt{OneHotEncoder} to division/department/class and \texttt{TfidfVectorizer} (1--2-grams, min\_df 2, 40k features, sublinear tf) to the merged text, inside one \texttt{Pipeline}.
+\subsection{Data Split Approach}
+Stratified 70/15/15 train/validation/test split, seed 42. All transformers are fitted on the training split. Each model was trained unweighted and with \texttt{class\_weight='balanced'}; $C$ was chosen on validation macro-F1 and the best of the six configurations by validation macro-F1 was evaluated once on the test set.
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\caption{Search spaces (validation macro-F1) and selected values.}\label{tab:hp}
+\begin{tabular}{p{1.6cm}p{3.6cm}p{2.0cm}}\toprule Model & Search space & Selected\\\midrule
+LogReg & $C\in\{1,4,16\}$ $\times$ weight $\{$none, balanced$\}$ & bal.: $C{=}4$; none: 16\\
+LinearSVM & $C\in\{0.05,0.2,1\}$ $\times$ weight & bal.: 0.2; none: 1\\
+LightGBM & 600 trees, lr 0.05, 31 leaves, colsample 0.3 $\times$ weight & fixed\\\bottomrule\end{tabular}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\caption{Test results (5 classes). Val = validation macro-F1. Best in bold.}\label{tab:res}
+\begin{tabular}{lccccc}\toprule Model & Val & Acc & m-F1 & w-F1 & MAE\\\midrule
+LogReg & .453 & .649 & .459 & .632 & .433\\
+LogReg (bal.) & \textbf{.498} & .645 & \textbf{.484} & \textbf{.649} & \textbf{.427}\\
+LinearSVM & .441 & .647 & .433 & .625 & .448\\
+LinearSVM (bal.) & .484 & \textbf{.656} & .473 & .647 & .430\\
+LightGBM & .442 & .652 & .442 & .628 & .435\\
+LightGBM (bal.) & .460 & .641 & .465 & .635 & .434\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=0.7\linewidth]{figures/cm.png}
+\caption{5$\times$5 test confusion matrix of balanced Logistic Regression.}\label{fig:cm}\end{figure}
+Per-class recall: 1$\star$ 0.358, 2$\star$ 0.328, 3$\star$ 0.465, 4$\star$ 0.461, 5$\star$ 0.816.
+\begin{table}[h]\centering\caption{Ablation and 3-class re-framing (balanced LogReg, same test set).}\label{tab:abl}
+\begin{tabular}{lcccc}\toprule Setting & Acc & m-F1 & w-F1 & MAE\\\midrule
+Structured only & .281 & .203 & .322 & 1.475\\
+Text only & .644 & .484 & .648 & .432\\
+Combined & .645 & .484 & .649 & .427\\\midrule
+3-class model (neg/neu/pos) & .831 & .651 & -- & --\\
+5-class output collapsed to 3 & .825 & .637 & -- & --\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Analysis}
+\textbf{Class weighting.} Weighting raised macro-F1 for every model (LogReg 0.459$\rightarrow$0.484, SVM 0.433$\rightarrow$0.473, LightGBM 0.442$\rightarrow$0.465) at little or no accuracy cost (LogReg 64.9$\rightarrow$64.5\,\%), because it trades some 5-star recall for recall on rare low ratings.
+
+\textbf{Adjacent confusions.} The most confused pair is 4$\leftrightarrow$5 (538 test errors), then 3$\leftrightarrow$4 (219), 2$\leftrightarrow$3 (173) and 1$\leftrightarrow$2 (71); 83.1\,\% of all errors are off by one star. This is mostly label ambiguity, not modelling failure: the same enthusiastic text is given 4 stars by one customer and 5 by another, and 4-star reviews often praise the item while mentioning a small sizing issue that also appears in 3-star reviews.
+
+\textbf{Structured features.} Alone they are weak (macro-F1 0.203, below always predicting the majority class in accuracy); added to text they change macro-F1 by $<$0.001 and ordinal MAE by $-$0.005. The text already contains everything age, department and feedback count can tell about the rating.
+
+\textbf{3-class framing.} Neg/neutral/pos is easier (accuracy 83.1\,\%, macro-F1 0.651; recall neg 0.580, neutral 0.491, pos 0.920) and slightly better than collapsing the 5-class predictions (0.637). For a business it is more useful: the action (contact an unhappy customer, flag a product) depends on negative vs.\ positive, not on 4 vs.\ 5. Three misclassified reviews: (i) a 5$\star$ review predicted negative opens with ``These photos do not do the vest any justice'' and describes walking away from it, negative-looking words in a positive story; (ii) a 2$\star$ review predicted positive (``Too sheer\dots great style and beautiful light fabric'') mixes praise with one deal-breaking complaint; (iii) a 3$\star$ review predicted negative (``I wanted to love this shirt\dots really wrinkled\dots boxy'') reads as negative, showing how subjective the neutral class is.
+
+\textbf{Limitations.} Bag-of-n-grams ignores negation scope and order; ordinal structure is not used by the loss.
+
+\section{Conclusion}
+Linear TF-IDF models with class weighting are the best of those tested (macro-F1 0.484), errors are overwhelmingly between neighbouring ratings, and structured metadata adds nothing beyond the text. Next I would try an ordinal-aware loss or a fine-tuned transformer that handles negation.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic, Claude Opus 5.5, via Claude Code) to generate the notebook code, run the experiments on my laptop and draft this report. The following parts were generated or substantially assisted by AI: all notebook cells and all report sections. I verified this content by re-running the notebook top to bottom and checking every number in the tables against the saved notebook outputs (\texttt{results.json}). All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{wecr} N. Brooks, ``Women's E-Commerce Clothing Reviews,'' Kaggle, 2018. \url{https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews}
+\bibitem{lgb} G. Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' \emph{NeurIPS}, 2017.
+\bibitem{sk} F. Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}
+\end{document}
