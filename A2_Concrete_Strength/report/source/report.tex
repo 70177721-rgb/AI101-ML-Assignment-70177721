@@ -29,7 +29,7 @@ Supervised regression. Linear Regression is the baseline; Polynomial (degree 2--
 Random 80/20 train/test split (824/206), seed 42. Hyperparameters were tuned with \texttt{GridSearchCV}, 5-fold \texttt{KFold} (shuffled, seed 42) on the training set only, scoring RMSE. All transformations are inside the pipeline so they are re-fitted per fold. Each final model was evaluated once on the test set. The best model was selected by CV RMSE.
 \subsection{Parameter Settings}
 \begin{table}[h]\centering\caption{Search spaces and values selected (with FE).}\label{tab:hp}
-\begin{tabular}{p{1.4cm}p{4.0cm}p{1.9cm}}\toprule Model & Search space & Selected\\\midrule
+\begin{tabular}{p{1.8cm}p{3.6cm}p{1.85cm}}\toprule Model & Search space & Selected\\\midrule
 Linear & none & --\\
 Poly+Ridge & degree $\{2,3\}$, $\alpha\in\{0.1,1,10,100\}$ & 3, $\alpha{=}10$\\
 RandomForest & trees $\{300,600\}$, depth $\{$None$,12,20\}$, min leaf $\{1,2\}$ & 600, None, 1\\
