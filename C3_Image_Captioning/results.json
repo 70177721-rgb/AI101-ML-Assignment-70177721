@@ -1,0 +1,208 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "split_images": {
+  "train": 6000,
+  "validation": 1000,
+  "test": 1000
+ },
+ "captions_train": 30000,
+ "len": {
+  "mean": 10.81,
+  "median": 10.0,
+  "p95": 18.0,
+  "max": 36
+ },
+ "vocab_before": 7333,
+ "vocab_after": 2533,
+ "top_words": [
+  [
+   "a",
+   46784
+  ],
+  [
+   "in",
+   14094
+  ],
+  [
+   "the",
+   13509
+  ],
+  [
+   "on",
+   8007
+  ],
+  [
+   "is",
+   6907
+  ],
+  [
+   "and",
+   6678
+  ],
+  [
+   "dog",
+   6160
+  ],
+  [
+   "with",
+   5763
+  ],
+  [
+   "man",
+   5383
+  ],
+  [
+   "of",
+   4974
+  ],
+  [
+   "two",
+   4250
+  ],
+  [
+   "white",
+   2932
+  ]
+ ],
+ "time_merge_s": 176.1,
+ "time_attend_s": 316.6,
+ "epochs": {
+  "merge": 17,
+  "attend": 8
+ },
+ "best_val_loss": {
+  "merge": 2.7681,
+  "attend": 2.9521
+ },
+ "params": {
+  "merge": 4836581,
+  "attend": 8618726
+ },
+ "test": {
+  "Merge | greedy": {
+   "BLEU-1": 0.5863,
+   "BLEU-2": 0.4088,
+   "BLEU-3": 0.2756,
+   "BLEU-4": 0.1845,
+   "distinct_words": 431,
+   "unique_captions": 861,
+   "avg_len": 10.95
+  },
+  "Merge | beam k=3": {
+   "BLEU-1": 0.6017,
+   "BLEU-2": 0.4242,
+   "BLEU-3": 0.2938,
+   "BLEU-4": 0.2011,
+   "distinct_words": 408,
+   "unique_captions": 839,
+   "avg_len": 11.07
+  },
+  "Merge | beam k=5": {
+   "BLEU-1": 0.6016,
+   "BLEU-2": 0.4244,
+   "BLEU-3": 0.2935,
+   "BLEU-4": 0.199,
+   "distinct_words": 425,
+   "unique_captions": 824,
+   "avg_len": 11.01
+  },
+  "Attention | greedy": {
+   "BLEU-1": 0.5505,
+   "BLEU-2": 0.3776,
+   "BLEU-3": 0.2513,
+   "BLEU-4": 0.1645,
+   "distinct_words": 386,
+   "unique_captions": 958,
+   "avg_len": 11.04
+  },
+  "Attention | beam k=3": {
+   "BLEU-1": 0.5838,
+   "BLEU-2": 0.4093,
+   "BLEU-3": 0.2797,
+   "BLEU-4": 0.1872,
+   "distinct_words": 397,
+   "unique_captions": 944,
+   "avg_len": 10.88
+  },
+  "Attention | beam k=5": {
+   "BLEU-1": 0.5926,
+   "BLEU-2": 0.416,
+   "BLEU-3": 0.2861,
+   "BLEU-4": 0.1927,
+   "distinct_words": 392,
+   "unique_captions": 926,
+   "avg_len": 10.79
+  }
+ },
+ "ref_distinct_words_test": 3131,
+ "best": "Merge | beam k=3",
+ "examples": [
+  {
+   "gen": "two dogs play in the grass",
+   "ref": "the two greyhound dogs wearing sweaters are playing in the grass",
+   "bleu": 1.0
+  },
+  {
+   "gen": "a dog jumps over a hurdle",
+   "ref": "a black and brown dog jumping over two white and purple stiped poles",
+   "bleu": 1.0
+  },
+  {
+   "gen": "a black and white dog is running on the beach",
+   "ref": "a black and white dog is running on the beach",
+   "bleu": 1.0
+  },
+  {
+   "gen": "a man wearing a red helmet is riding a skateboard down a hill",
+   "ref": "children skating while people watch on the side",
+   "bleu": 0.0
+  },
+  {
+   "gen": "a long haired long haired long haired long haired long haired long haired long hair <unk> through the air",
+   "ref": "children play with large hoops",
+   "bleu": 0.0
+  },
+  {
+   "gen": "a little girl in a brown shirt and brown pants is playing with a brown dog on a park bench",
+   "ref": "a boy is kicking up dust as he runs in the dirt by a tree",
+   "bleu": 0.014
+  }
+ ],
+ "most_common_generated": [
+  [
+   "a brown and white dog is running through the grass",
+   9
+  ],
+  [
+   "a surfer rides a wave",
+   9
+  ],
+  [
+   "a man and a woman are posing for a picture",
+   9
+  ],
+  [
+   "a brown dog is running through the grass",
+   6
+  ],
+  [
+   "a dog jumps to catch a frisbee",
+   6
+  ]
+ ],
+ "gender_pairs": {
+  "ref=-,gen=-": 335,
+  "ref=m,gen=m": 254,
+  "ref=-,gen=m": 147,
+  "ref=w,gen=w": 80,
+  "ref=m,gen=-": 51,
+  "ref=w,gen=m": 64,
+  "ref=w,gen=-": 23,
+  "ref=-,gen=w": 23,
+  "ref=m,gen=w": 23
+ },
+ "colour_words_unsupported": 335,
+ "colour_words_total": 674,
+ "count_words_unsupported": 76,
+ "count_words_total": 151
+}
