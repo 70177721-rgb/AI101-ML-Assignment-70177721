@@ -1,0 +1,84 @@
+\input{preamble}
+\begin{document}
+\ReportHeader{C2}{Abstractive Summarisation of BBC News Articles}
+
+\section{Introduction}
+News readers and aggregators need one-sentence summaries that say what an article is about. XSum makes this hard: its summaries are written by BBC journalists and rarely copy sentences from the article, so the model must \emph{generate} new text. On a 20k-article subset I compared the Lead-1 baseline, a GRU encoder--decoder with Bahdanau attention trained from scratch, and \texttt{t5-small} fine-tuned for three epochs. \textbf{Main finding:} fine-tuned t5-small reached ROUGE-1/2/L of 31.1/9.5/24.0, ahead of my GRU model (23.4/5.3/19.1) and Lead-1 (16.2/1.6/12.0), yet a manual check found an unsupported fact in 16 of 20 of its summaries.
+
+\section{Problem Statement}
+Given an article $x=(x_1,\dots,x_S)$, generate a one-sentence summary $y=(y_1,\dots,y_T)$ by learning $p(y\,|\,x)=\prod_t p(y_t\,|\,y_{<t},x)$. Task: supervised sequence-to-sequence learning (text $\rightarrow$ text), trained with teacher forcing. Success metrics: ROUGE-1, ROUGE-2 and ROUGE-L F1 (stemmed) on 1,000 test articles. Constraints: long inputs (median 295 words) that must be truncated, highly abstractive targets, only 20k training pairs and one 8\,GB GPU.
+
+\section{Dataset Used}
+XSum \cite{xsum} (Hugging Face \texttt{EdinburghNLP/xsum}; BBC articles 2010--2017, research use) with 204,045 / 11,332 / 11,334 official train/validation/test pairs; each pair is an article and its professionally written introductory sentence. I drew 20,000 / 1,000 / 1,000 examples from the official splits with a fixed seed (\texttt{shuffle(seed=42)}). Preprocessing: whitespace stripped; for Model 1 a shared SentencePiece BPE vocabulary (16k) was trained on the training subset; articles were truncated to 400 sub-words and summaries to 40; t5 used its own tokenizer with 512 input and 64 target tokens and the prefix ``summarize:''.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\caption{Statistics of the 20k training subset.}\label{tab:stats}
+\begin{tabular}{lr}\toprule Property & Value\\\midrule
+Pairs train / val / test & 20,000 / 1,000 / 1,000\\
+Article words mean / median / 95th pct & 369.9 / 295 / 920\\
+Summary words mean / median / 95th pct & 21.1 / 21 / 29\\
+Median compression ratio (article/summary) & 14.1\\
+Novel summary bigrams (not in article) & 83.1\,\%\\
+Articles longer than 400 words & 33.8\,\%\\
+Mean BPE tokens per article / truncated at 400 & 486.9 / 47.3\,\%\\
+BPE vocabulary (Model 1) & 16,000\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/eda.png}
+\caption{Article length (with the truncation point) and reference summary length.}\label{fig:eda}\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised seq2seq. \textbf{Baseline:} Lead-1, the first sentence of the article. \textbf{Model 1:} embedding 256 (tied with the output layer), bidirectional GRU encoder (2$\times$512), mean-pooled bridge to the decoder state, additive attention (256), GRUCell decoder (512); greedy decoding. \textbf{Model 2:} pretrained \texttt{t5-small} \cite{t5} encoder--decoder transformer fine-tuned end-to-end; beam search 4 with \texttt{no\_repeat\_ngram\_size=3}, max 60 new tokens.
+\subsection{Data Split Approach}
+Subsets drawn from the official splits (no overlap between splits). The BPE model is trained on training articles and summaries only. Model 1 uses early stopping on validation loss; t5 is trained for a fixed 3 epochs with validation loss monitored. The 1,000 test articles are used once for each system. Seed 42 for Python, NumPy and PyTorch.
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\caption{Training settings.}\label{tab:hp}
+\begin{tabular}{p{1.3cm}p{6.1cm}}\toprule Model & Settings\\\midrule
+Model 1 & 10.6\,M parameters; dropout 0.3; Adam lr $10^{-3}$, ReduceLROnPlateau ($\times$0.5, patience 0); batch 32; max 15 epochs, early stopping patience 2; grad-clip 1.0; bf16 autocast. Ran 15 epochs (best val.\ loss 5.136), 2,403\,s.\\
+Model 2 & t5-small, 60.5\,M parameters; AdamW lr $3\cdot10^{-4}$, weight decay 0.01, linear schedule with 200 warm-up steps; batch 16; 3 epochs; bf16 autocast; 1,336\,s.\\
+Hardware & NVIDIA RTX 4060 Laptop GPU (8\,GB), local.\\\bottomrule\end{tabular}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\caption{ROUGE F1 (\%) on 1,000 test articles and mean output length (words). Best in bold.}\label{tab:res}
+\begin{tabular}{lcccc}\toprule System & R-1 & R-2 & R-L & Length\\\midrule
+Lead-1 & 16.19 & 1.59 & 11.95 & 20.1\\
+Model 1 GRU+attn (greedy) & 23.40 & 5.33 & 19.06 & 18.0\\
+Model 2 t5-small FT (beam 4) & \textbf{31.05} & \textbf{9.54} & \textbf{24.04} & 17.6\\
+\quad t5, input cut to 128 tokens & 28.64 & 7.80 & 22.47 & 16.3\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/loss.png}
+\caption{Training and validation loss of Model 1 (left) and t5-small (right).}\label{fig:loss}\end{figure}
+\begin{table}[h]\centering\small\caption{Two test examples (more in the notebook).}\label{tab:ex}
+\begin{tabular}{p{1.0cm}p{6.4cm}}\toprule
+Ref. & Blackpool have signed Bournemouth goalkeeper Ryan Allsop and midfielder Callum Cooke from Middlesbrough on season-long loans.\\
+M1 & League One side Gillingham have signed striker Jason Cooke on loan from League One side Crewe on loan until January.\\
+M2 & League One side Blackpool have signed midfielder David Allsop on a two-year deal.\\\midrule
+Ref. & Walt Disney World has unveiled a lighthouse memorial for a young boy who was killed by an alligator while on holiday at the Florida theme park.\\
+M1 & A suspected boy who was stabbed to death in a river in a row in the city centre has been named.\\
+M2 & A Florida lighthouse has been installed to help spread awareness of the alligator boy's death, a Florida state media report.\\\bottomrule\end{tabular}\end{table}
+
+\subsection{Analysis}
+\textbf{Why Lead-1 is weak.} On CNN/DailyMail the first sentence is a strong summary, but XSum's target \emph{is} the article's introductory sentence, which was removed from the document, so the remaining first sentence usually gives background or a quote. 83.1\,\% of reference bigrams do not occur in the article at all, so no extractive method can score well; Lead-1 reaches only 1.59 ROUGE-2.
+
+\textbf{Pretrained vs.\ scratch.} t5-small beats Model 1 by +7.7 ROUGE-1 and +4.2 ROUGE-2. Model 1 learned the BBC style (``League One side \dots have signed \dots'', ``\dots has been named'') but not the content: with 20k articles and a randomly initialised vocabulary it cannot learn who/what/where, and its validation loss stays high (5.14). t5's pre-training on web text provides that knowledge.
+
+\textbf{Hallucination.} I read the first 20 t5 summaries against their articles (\texttt{hallucination\_audit\_manual.csv}): \textbf{16 of 20} contain at least one fact not supported by the article, typically an invented first name (``David Allsop'', ``David Strachan''), a wrong place or organisation (``Dunham Massey'' for Bramall Hall, ``Coventry City Council'' for Rugby Borough Council), a wrong party (``Labour's Chancellor Osborne'') or a contradiction (``a woman who died'' when she survived). The automatic check for capitalised words and numbers absent from the article flagged only 4, so manual reading is necessary. XSum references themselves contain outside knowledge (e.g.\ ``Bournemouth goalkeeper''), which teaches the model to add facts.
+
+\textbf{Truncation.} Cutting t5's input from 512 to 128 tokens costs 2.4 ROUGE-1 and 1.7 ROUGE-2: the key facts are mostly early, but later paragraphs still help. For Model 1, 47.3\,\% of articles exceed 400 sub-words; however, only 49.3\,\% of the references' content words appear in the first 400 words versus 51.3\,\% in the full article, so truncation at 400 loses little, and most summary words are absent from the article anyway.
+
+\textbf{Repetition in Model 1.} 28.6\,\% of Model 1 outputs contain a repeated word or 3-gram (t5 with \texttt{no\_repeat\_ngram\_size=3}: 1.2\,\%; references 0.2\,\%), e.g.\ ``\dots on loan from \dots on loan until January''. Greedy decoding has no memory of what was already generated and the attention model has no coverage mechanism, so it re-attends to the same source words; all 1,000 Model 1 outputs were nevertheless distinct.
+
+\textbf{Limitations.} 20k of 204k training articles, a single fine-tuning run, ROUGE only (no BERTScore), and a 20-example manual audit.
+
+\section{Conclusion}
+Pre-training matters most: fine-tuned t5-small clearly beats both Lead-1 and a GRU model trained from scratch, but most of its fluent summaries contain wrong details. Next I would fine-tune a larger model (BART-base) on more data and add a factual-consistency filter.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic, Claude Opus 5.5, via Claude Code) to generate the notebook code, run the experiments on my laptop and draft this report; the hallucination labels in \texttt{hallucination\_audit\_manual.csv} were also first drafted with Claude. The following parts were generated or substantially assisted by AI: all notebook cells and all report sections. I verified this content by re-running the notebook top to bottom and checking every number in the tables against the saved notebook outputs (\texttt{results.json}). All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{xsum} S. Narayan, S. B. Cohen, M. Lapata, ``Don't give me the details, just the summary! Topic-aware convolutional neural networks for extreme summarization,'' \emph{EMNLP}, 2018. Data: \url{https://huggingface.co/datasets/EdinburghNLP/xsum}
+\bibitem{t5} C. Raffel \emph{et al.}, ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \emph{JMLR}, 21, 2020.
+\bibitem{bah} D. Bahdanau, K. Cho, Y. Bengio, ``Neural machine translation by jointly learning to align and translate,'' \emph{ICLR}, 2015.
+\bibitem{rouge} C.-Y. Lin, ``ROUGE: A package for automatic evaluation of summaries,'' \emph{ACL Workshop}, 2004; T. Wolf \emph{et al.}, ``Transformers,'' \emph{EMNLP Demos}, 2020.
+\end{thebibliography}
+\end{document}
