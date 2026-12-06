@@ -1,0 +1,179 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "raw": {
+  "train": 753913,
+  "validation": 2000,
+  "test": 2000
+ },
+ "clean_steps": {
+  "raw": 753913,
+  "non-empty": 753913,
+  "de-duplicated": 724408,
+  "length ratio <= 3": 719690,
+  "<= 30 tokens": 432566,
+  "target has Urdu script": 431215,
+  "source not in test set": 431215
+ },
+ "train_used": 100000,
+ "len": {
+  "en": {
+   "mean": 13.87,
+   "median": 13.0
+  },
+  "ur": {
+   "mean": 16.03,
+   "median": 15.0
+  }
+ },
+ "vocab_words": {
+  "en": 40919,
+  "ur": 24030
+ },
+ "oov_test_word": {
+  "en": 0.0478,
+  "ur": 0.041
+ },
+ "sp_len": {
+  "en": 17.27,
+  "ur": 17.53
+ },
+ "sp_unk_test": {
+  "en": 0.0,
+  "ur": 8e-05
+ },
+ "train_time_s": 1293.5,
+ "epochs": 8,
+ "best_val_loss": 3.969,
+ "n_params": 24479552,
+ "greedy_time_s": 1.8,
+ "beam_time_s": 110.7,
+ "marian_time_s": 279.8,
+ "marian_params": 76419584,
+ "test": {
+  "Model 1 GRU+attn (greedy)": {
+   "BLEU": 6.58,
+   "chrF": 23.25
+  },
+  "Model 1 GRU+attn (beam 4)": {
+   "BLEU": 7.56,
+   "chrF": 24.44
+  },
+  "Model 2 MarianMT (beam 4)": {
+   "BLEU": 25.66,
+   "chrF": 46.34
+  }
+ },
+ "bleu_by_len": {
+  "1-5": {
+   "n": 446.0,
+   "greedy": 6.12,
+   "beam4": 6.72,
+   "Marian": 27.93
+  },
+  "6-10": {
+   "n": 457.0,
+   "greedy": 8.38,
+   "beam4": 9.27,
+   "Marian": 25.0
+  },
+  "11-20": {
+   "n": 469.0,
+   "greedy": 10.63,
+   "beam4": 12.39,
+   "Marian": 24.75
+  },
+  "21+": {
+   "n": 628.0,
+   "greedy": 4.85,
+   "beam4": 5.7,
+   "Marian": 25.94
+  }
+ },
+ "errors": {
+  "greedy": {
+   "repetition": 0.157,
+   "untranslated_latin": 0.015,
+   "length_ratio": 0.735,
+   "empty": 5
+  },
+  "beam4": {
+   "repetition": 0.1345,
+   "untranslated_latin": 0.022,
+   "length_ratio": 0.695,
+   "empty": 8
+  },
+  "Marian": {
+   "repetition": 0.119,
+   "untranslated_latin": 0.008,
+   "length_ratio": 1.071,
+   "empty": 0
+  }
+ },
+ "ref_stats": {
+  "repetition": 0.077,
+  "latin": 0.103
+ },
+ "test_noise_ref_no_urdu": 127,
+ "examples": [
+  {
+   "src": "Islam is a religion of Peace and Love.",
+   "ref": "بیشک ہمیں غصہ ہے، مگر ہم دہشتگردی اور لوٹمار پر یقین نہیں رکھتے، اسلام امن اور محبت کا مذہب ہے۔",
+   "m1": "(یہ) وہ بڑا بخشنے والا (اور) بڑا بخشنے والا ہے۔",
+   "m2": "اسلام امن اور محبت کا مذہب ہے ۔"
+  },
+  {
+   "src": "TO GET ALL HER STUFF MOVED IN WITHOUT ME IN THE WAY.",
+   "ref": "اور یہ آپ ماں ایک موقع دونگا.",
+   "m1": "HALORALORATIATIATIATIATIATIATIATIATIATIATIATIAT",
+   "m2": "راستے میں اس کے تمام بچے کے ساتھ اسی طرح میں منتقل کرنے کے لئے."
+  },
+  {
+   "src": "Glorified is He, and High Exalted above what they say!",
+   "ref": "پاک ہے وہ اور بہت بالا و برتر ہے اُن باتوں سے جو یہ لوگ کہہ رہے ہیں",
+   "m1": "وہ پاک ہے اور جو کچھ یہ بکواس کرتے ہیں اس سے پاک ہے",
+   "m2": "پاک ہے وہ اور بہت بالا و برتر ہے اُن باتوں سے جو یہ لوگ کہہ رہے ہیں"
+  },
+  {
+   "src": "And who pay the (obligatory) charity.",
+   "ref": "اور زکوِ ادا کرنے والے ہیں",
+   "m1": "اور جو زکوٰة ادا کرتے ہیں",
+   "m2": "اور جو زکوٰۃ ادا کرتے ہیں۔"
+  },
+  {
+   "src": "Have you considered him who turned away?",
+   "ref": "(اے رسول(ص)) کیا آپ(ص) نے اس شخص کو دیکھا ہے جس نے رُوگردانی کی۔",
+   "m1": "بھلا دیکھو تو جس نے منہ موڑ لیا",
+   "m2": "کیا آپ نے اسے بھی دیکھا ہے جس نے منہ پھیر لیا"
+  },
+  {
+   "src": "Excuse me. You got it. There we go.",
+   "ref": "معاف کیجئے گا۔ صحیح سمجھے۔ اب جاؤ بھی۔",
+   "m1": "تم مجھے مل کر جانا ہے.",
+   "m2": "معاف کیجئے گا. یہ سمجھ گیا ہے. ہم جاؤ."
+  },
+  {
+   "src": "Hell, wherein they shall roast. How ill is the settlement!",
+   "ref": "جو دوزخ ہے اس میں داخل ہوں گے اور وہ برا ٹھکانا ہے",
+   "m1": "جہنم ہے جس میں وہ داخل ہوں گے اور وہ بدترین ٹھکانا ہے",
+   "m2": "(وہ گھر) دوزخ ہے۔ (سب ناشکرے) اس میں داخل ہوں گے۔ اور وہ برا ٹھکانہ ہے"
+  },
+  {
+   "src": "Ask me for something reasonable and let's resolve this amicably.",
+   "ref": "احمقانہ باتیں مت کرو۔کوئی ڈھنگ کی چیز مانگو معاملہ دوستانہ انداز میں حل کرلیتے ہیں",
+   "m1": "مجھے پتا ہے کہ اس کے بعد میں بھی کچھ بھی باقی رہنے والا اور اس کا بھی علم رکھنے والا ہے",
+   "m2": "مجھ سے کچھ معقول پوچھ لو اور اس کو حل کرنے دو"
+  },
+  {
+   "src": "And when you lay hands (on men) you lay hands (like) tyrants;",
+   "ref": "اور جب کسی پر ہاتھ ڈالتے ہو جبّار بن کر ڈالتے ہو",
+   "m1": "اور جب تم اپنے ہاتھوں کی طرف (عذاب سے) فارغ ہو،",
+   "m2": "اور جب کسی پر ہاتھ، ڈالتے ہو تو سختی اور ظلم سے پکڑتے ہو"
+  },
+  {
+   "src": "So glorify the name of your Great Lord.",
+   "ref": "تو اے محبوب تم اپنے عظمت والے رب کے نام کی پاکی بولو",
+   "m1": "پس اپنے رب کے نام کی تسبیح کرو",
+   "m2": "پس اے نبیؐ، اپنے رب عظیم کے نام کی تسبیح کرو"
+  }
+ ]
+}
