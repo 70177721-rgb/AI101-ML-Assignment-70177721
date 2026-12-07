@@ -2,7 +2,7 @@
 
 | Student name | Roll No. | Section |
 |---|---|---|
-| Sheraz Abid | 70177721 | [Section] |
+| Sheraz Abid | 70177721 | B |
 
 Course: Introduction to Artificial Intelligence (AI-101), Fall 2026. Instructor: Dr. Muhammad Awais, The University of Lahore.
 
